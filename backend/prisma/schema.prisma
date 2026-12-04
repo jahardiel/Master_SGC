@@ -1,0 +1,389 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Equipment {
+  id                      String   @id
+  code                    String?
+  noActivoUtp             String?  @map("no_activo_utp")
+  name                    String
+  category                String?
+  fabricante              String?
+  brand                   String?
+  model                   String?
+  serial                  String?
+  capacidad               String?
+  rangos                  String?
+  softwareVersion         String?  @map("software_version")
+  location                String?
+  responsible             String?
+  metodoMantenimiento     String?  @map("metodo_mantenimiento")
+  metodoCalibracion       String?  @map("metodo_calibracion")
+  periodoCalibracion      String?  @map("periodo_calibracion")
+  lastCalibrationDate     String?  @map("last_calibration_date")
+  nextCalibrationDate     String?  @map("next_calibration_date")
+  calibradoPor            String?  @map("calibrado_por")
+  materialReferencia      String?  @map("material_referencia")
+  status                  String?  @default("Operativo")
+  photo                   String?
+  certificateNo           String?  @map("certificate_no")
+  lastCertificate         String?  @map("last_certificate")
+  specifications          Json?
+  certificateFile         Json?    @map("certificate_file")
+  calibrationCertificates Json?    @map("calibration_certificates")
+  createdAt               DateTime @default(now()) @map("created_at")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  @@map("equipments")
+}
+
+model Calibration {
+  id                     String   @id
+  equipmentId            String?  @map("equipment_id")
+  equipmentCode          String?  @map("equipment_code")
+  noActivoUtp            String?  @map("no_activo_utp")
+  brandModel             String?  @map("brand_model")
+  equipmentName          String?  @map("equipment_name")
+  rangoPuntosCalibracion String?  @map("rango_puntos_calibracion")
+  calibradoPor           String?  @map("calibrado_por")
+  frequencyMonths        Int?     @map("frequency_months")
+  date                   String?
+  nextDate               String?  @map("next_date")
+  type                   String?
+  certificateNo          String?  @map("certificate_no")
+  result                 String?
+  uncertainty            String?
+  status                 String?
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  @@map("calibrations")
+}
+
+model CalibrationReport {
+  id               String   @id
+  equipmentId      String?  @map("equipment_id")
+  internalId       String?  @map("internal_id")
+  equipmentName    String?  @map("equipment_name")
+  noActivoUtp      String?  @map("no_activo_utp")
+  fechaRecepcion   String?  @map("fecha_recepcion")
+  certificateNo    String?  @map("certificate_no")
+  fechaCalibracion String?  @map("fecha_calibracion")
+  recibidoPor      String?  @map("recibido_por")
+  calibradoPor     String?  @map("calibrado_por")
+  fileName         String?  @map("file_name")
+  fileSize         String?  @map("file_size")
+  fileType         String?  @map("file_type")
+  filePath         String?  @map("file_path")
+  fileUploadDate   String?  @map("file_upload_date")
+  revisionRt056    Json?    @map("revision_rt056")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("calibration_reports")
+}
+
+model Maintenance {
+  id            String   @id
+  equipmentId   String?  @map("equipment_id")
+  equipmentCode String?  @map("equipment_code")
+  equipmentName String?  @map("equipment_name")
+  type          String?
+  date          String?
+  technician    String?
+  provider      String?
+  description   String?
+  partsReplaced String?  @map("parts_replaced")
+  cost          String?
+  nextDate      String?  @map("next_date")
+  status        String?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("maintenances")
+}
+
+model Acquisition {
+  id                        String   @id
+  fechaRecepcion            String?  @map("fecha_recepcion")
+  nombreEquipoBien          String?  @map("nombre_equipo_bien")
+  noActivoUtp               String?  @map("no_activo_utp")
+  fondosDe                  String?  @map("fondos_de")
+  especificacionMarca       String?  @map("especificacion_marca")
+  especificacionDescripcion String?  @map("especificacion_descripcion")
+  especificacionCatalogo    String?  @map("especificacion_catalogo")
+  especificacionProveedor   String?  @map("especificacion_proveedor")
+  evaluadoPor               String?  @map("evaluado_por")
+  areaAlmacenaje            String?  @map("area_almacenaje")
+  noIdAsignado              String?  @map("no_id_asignado")
+  recibidoPor               String?  @map("recibido_por")
+  generadoPor               String?  @map("generado_por")
+  revisadoPor               String?  @map("revisado_por")
+  aprobadoPor               String?  @map("aprobado_por")
+  createdAt                 DateTime @default(now()) @map("created_at")
+  updatedAt                 DateTime @updatedAt @map("updated_at")
+
+  @@map("acquisitions")
+}
+
+model VerificationRt008 {
+  id                  String   @id
+  tipoFondo           String?  @map("tipo_fondo")
+  ordenCompraNo       String?  @map("orden_compra_no")
+  solicitudNo         String?  @map("solicitud_no")
+  tipoBienAdquirido   String?  @map("tipo_bien_adquirido")
+  nombreBienAdquirido String?  @map("nombre_bien_adquirido")
+  marca               String?
+  modelo              String?
+  serie               String?
+  proveedor           String?
+  fechaRecibido       String?  @map("fecha_recibido")
+  idAsignado          String?  @map("id_asignado")
+  checklist           Json?
+  dictamen            String?
+  observaciones       String?
+  verificadoPor       String?  @map("verificado_por")
+  fechaVerificado     String?  @map("fecha_verificado")
+  revisadoPor         String?  @map("revisado_por")
+  fechaRevisado       String?  @map("fecha_revisado")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("verifications_rt008")
+}
+
+model SgcDocumentType {
+  code      String   @id
+  label     String
+  prefix    String
+  color     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("sgc_document_types")
+}
+
+model SgcDocument {
+  id                  String   @id
+  tipoDocReg          String?  @map("tipo_doc_reg")
+  code                String
+  title               String
+  type                String
+  typeName            String?  @map("type_name")
+  status              String?  @default("V")
+  fechaEmisionInicial String?  @map("fecha_emision_inicial")
+  fechaAprobacion     String?  @map("fecha_aprobacion")
+  revision            String?
+  version             String?
+  proximaRevision     String?  @map("proxima_revision")
+  responsable         String?
+  format              String?
+  fileName            String?  @map("file_name")
+  fileSize            String?  @map("file_size")
+  fileType            String?  @map("file_type")
+  filePath            String?  @map("file_path")
+  description         String?
+  revisionsHistory    Json?    @map("revisions_history")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("sgc_documents")
+}
+
+model Client {
+  id                  String   @id
+  nombreEmpresa       String   @map("nombre_empresa")
+  ruc                 String?
+  dv                  String?
+  contactoNombre      String?  @map("contacto_nombre")
+  responsableProyecto String?  @map("responsable_proyecto")
+  cargo               String?
+  telefono            String?
+  celular             String?
+  email               String?
+  direccion           String?
+  tipoCliente         String?  @map("tipo_cliente")
+  categoria           String?
+  fechaRegistro       String?  @map("fecha_registro")
+  notas               String?
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("clients")
+}
+
+model ServiceCatalog {
+  id                String   @id
+  codigoEnsayo      String?  @map("codigo_ensayo")
+  nombre            String
+  area              String?
+  norma             String?
+  normas            Json?
+  precioUnitario    Float    @default(0) @map("precio_unitario")
+  preciosEscala     Json?    @map("precios_escala")
+  tiempoEntregaDias Int?     @map("tiempo_entrega_dias")
+  muestraRequerida  String?  @map("muestra_requerida")
+  descripcion       String?
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("services_catalog")
+}
+
+model MobilizationZone {
+  id        String   @id
+  zona      String
+  lugar     String
+  precio    Float    @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("mobilization_zones")
+}
+
+model Quotation {
+  id                String   @id
+  numeroCotizacion  String?  @map("numero_cotizacion")
+  numeroCorto       String?  @map("numero_corto")
+  anio              String?
+  clientId          String?  @map("client_id")
+  clientNombre      String?  @map("client_nombre")
+  clientRuc         String?  @map("client_ruc")
+  clientDv          String?  @map("client_dv")
+  clientContacto    String?  @map("client_contacto")
+  clientResponsable String?  @map("client_responsable")
+  clientTelefono    String?  @map("client_telefono")
+  clientEmail       String?  @map("client_email")
+  clientDireccion   String?  @map("client_direccion")
+  proyecto          String?
+  ubicacion         String?
+  fecha             String?
+  validezDias       Int?     @map("validez_dias")
+  items             Json?
+  subtotal          Float?   @default(0)
+  movilizacionLugar String?  @map("movilizacion_lugar")
+  movilizacionMonto Float?   @default(0) @map("movilizacion_monto")
+  viaticosMonto     Float?   @default(0) @map("viaticos_monto")
+  itbmsAplica       Boolean? @default(true) @map("itbms_aplica")
+  itbmsMonto        Float?   @default(0) @map("itbms_monto")
+  total             Float?   @default(0)
+  cotizadoPor          String?  @map("cotizado_por")
+  tiempoEntregaInforme String?  @map("tiempo_entrega_informe")
+  status               String?  @default("Borrador")
+  observaciones        String?
+  creadoPor            String?  @map("creado_por")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@map("quotations")
+}
+
+model ClientOrder {
+  id                String   @id
+  numeroPedido      String?  @map("numero_pedido")
+  fechaPedido       String?  @map("fecha_pedido")
+  cotizacionId      String?  @map("cotizacion_id")
+  numeroCotizacion  String?  @map("numero_cotizacion")
+  pasaACotizacion   String?  @map("pasa_a_cotizacion")
+  clientId          String?  @map("client_id")
+  clientNombre      String?  @map("client_nombre")
+  clientDireccion   String?  @map("client_direccion")
+  clientRuc         String?  @map("client_ruc")
+  clientDv          String?  @map("client_dv")
+  proyecto          String?
+  ubicacionProyecto String?  @map("ubicacion_proyecto")
+  clientTelefono    String?  @map("client_telefono")
+  clientContacto    String?  @map("client_contacto")
+  clientCelular     String?  @map("client_celular")
+  clientEmail       String?  @map("client_email")
+  observaciones     String?
+  atendidoPor       String?  @map("atendido_por")
+  items             Json?
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("client_orders")
+}
+
+model ServiceOrder {
+  id                   String   @id
+  numeroOrden          String?  @map("numero_orden")
+  cotizacionId         String?  @map("cotizacion_id")
+  numeroCotizacion     String?  @map("numero_cotizacion")
+  clientId             String?  @map("client_id")
+  clientNombre         String?  @map("client_nombre")
+  clientRuc            String?  @map("client_ruc")
+  clientDv             String?  @map("client_dv")
+  clientContacto       String?  @map("client_contacto")
+  clientTelefono       String?  @map("client_telefono")
+  clientEmail          String?  @map("client_email")
+  clientDireccion      String?  @map("client_direccion")
+  proyecto             String?
+  ubicacionProyecto    String?  @map("ubicacion_proyecto")
+  responsableProyecto  String?  @map("responsable_proyecto")
+  fechaOrden           String?  @map("fecha_orden")
+  fechaEntregaEstimada String?  @map("fecha_entrega_estimada")
+  montoTotal           Float?   @default(0) @map("monto_total")
+  costoTotal           Float?   @default(0) @map("costo_total")
+  estado               String?  @default("En Proceso")
+  responsableTecnico   String?  @map("responsable_tecnico")
+  aprobadoPor          String?  @map("aprobado_por")
+  cantidadInformes     Int?     @default(1) @map("cantidad_informes")
+  informeLsmch         String?  @map("informe_lsmch")
+  informesList         Json?    @map("informes_list")
+  muestrasAsociadas    Json?    @map("muestras_asociadas")
+  items                Json?
+  metodologia          String?
+  observaciones        String?
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@map("service_orders")
+}
+
+model Sample {
+  id                   String   @id
+  code                 String?
+  fechaRecepcion       String?  @map("fecha_recepcion")
+  fechaEstimadaEntrega String?  @map("fecha_estimada_entrega")
+  cliente              String?
+  proyecto             String?
+  tipoMaterial         String?  @map("tipo_material")
+  ensayoSolicitado     String?  @map("ensayo_solicitado")
+  cantidad             String?
+  ubicacionLab         String?  @map("ubicacion_lab")
+  tecnicoAsignado      String?  @map("tecnico_asignado")
+  responsableRecepcion String?  @map("responsable_recepcion")
+  status               String?  @default("Recibida")
+  observaciones        String?
+  cadenaCustodia       Json?    @map("cadena_custodia")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@map("samples")
+}
+
+model AuditLog {
+  id        String   @id
+  timestamp String
+  user      String
+  role      String
+  action    String
+  details   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("app_settings")
+}

@@ -1,5 +1,6 @@
 import React, { useState, useId } from 'react';
 import { useApp } from '../context/AppContext';
+import { OfficialPrintHeader } from './OfficialPrintHeader';
 import * as XLSX from 'xlsx';
 import {
   Award,
@@ -454,45 +455,12 @@ export const CalibrationReportsModule = () => {
           borderRadius: 'var(--radius-md)',
         }}
       >
-        <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid var(--border-color)' }}>
-          <tbody>
-            <tr>
-              <td style={{ width: '22%', border: '1px solid var(--border-color)', textAlign: 'center', padding: '0.6rem', verticalAlign: 'middle' }}>
-                <img src="/utp-logo.png" alt="UTP Logo" style={{ maxHeight: '55px', maxWidth: '100%', objectFit: 'contain' }} />
-                <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.2rem', textTransform: 'uppercase', color: 'var(--text-primary)' }}>
-                  UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
-                </div>
-              </td>
-              <td style={{ width: '56%', border: '1px solid var(--border-color)', textAlign: 'center', padding: '0.6rem', verticalAlign: 'middle' }}>
-                <div style={{ fontSize: '0.95rem', fontWeight: 'bold', textTransform: 'uppercase', color: 'var(--text-primary)' }}>
-                  LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-                </div>
-                <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '0.15rem', color: 'var(--text-primary)' }}>
-                  REGISTROS TÉCNICOS
-                </div>
-                <div style={{ fontSize: '1rem', fontWeight: 'bold', marginTop: '0.1rem', color: 'var(--accent)' }}>
-                  RT-LSMCH-056
-                </div>
-                <div style={{ fontSize: '0.82rem', fontWeight: 'bold', marginTop: '0.1rem', color: 'var(--text-secondary)' }}>
-                  Revisión 01
-                </div>
-              </td>
-              <td style={{ width: '22%', border: '1px solid var(--border-color)', textAlign: 'center', padding: '0.6rem', verticalAlign: 'middle' }}>
-                <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#b91c1c' }}>LSMCH</div>
-                <div style={{ fontSize: '0.65rem', color: '#0369a1', fontWeight: 'bold' }}>Laboratorio de Suelos y Materiales</div>
-                <div style={{ fontSize: '0.6rem', color: '#047857', fontWeight: 'bold' }}>Chiriquí</div>
-                <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.25rem', borderTop: '1px solid var(--border-color)', paddingTop: '0.25rem', color: 'var(--text-primary)' }}>
-                  LABORATORIO DE SUELOS Y MATERIALES
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td colSpan="3" style={{ border: '1px solid var(--border-color)', background: 'var(--bg-input)', textAlign: 'center', padding: '0.55rem', fontWeight: 'bold', fontSize: '0.95rem', textTransform: 'uppercase', color: 'var(--text-primary)', letterSpacing: '0.03em' }}>
-                REGISTRO DE ENTRADA DE CERTIFICADOS DE CALIBRACIÓN AL LSMCH
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <OfficialPrintHeader
+          code="RT-LSMCH-056"
+          revision="Revisión 01"
+          title="REGISTRO DE ENTRADA DE CERTIFICADOS DE CALIBRACIÓN AL LSMCH"
+          marginBottom="0"
+        />
       </div>
 
       {/* Barra de Acciones, Búsqueda, Filtros y Renglones por página */}
@@ -771,13 +739,13 @@ export const CalibrationReportsModule = () => {
                           background: isAceptado
                             ? 'rgba(16, 185, 129, 0.18)'
                             : isRechazado
-                            ? 'rgba(239, 68, 68, 0.18)'
-                            : 'rgba(245, 158, 11, 0.18)',
+                              ? 'rgba(239, 68, 68, 0.18)'
+                              : 'rgba(245, 158, 11, 0.18)',
                           color: isAceptado
                             ? '#10b981'
                             : isRechazado
-                            ? '#ef4444'
-                            : '#f59e0b',
+                              ? '#ef4444'
+                              : '#f59e0b',
                           border: `1px solid ${isAceptado ? 'rgba(16, 185, 129, 0.4)' : isRechazado ? 'rgba(239, 68, 68, 0.4)' : 'rgba(245, 158, 11, 0.4)'}`,
                         }}
                         title="Ver o editar el formato oficial de revisión RT-LSMCH-056"
@@ -1337,45 +1305,12 @@ export const CalibrationReportsModule = () => {
               }}
             >
               {/* ENCABEZADO OFICIAL REVISIÓN DEL CERTIFICADO DE CALIBRACIÓN */}
-              <table style={{ width: '100%', borderCollapse: 'collapse', border: '1.5px solid #000', marginBottom: '0.5rem' }}>
-                <tbody>
-                  <tr>
-                    <td style={{ width: '22%', border: '1.5px solid #000', textAlign: 'center', padding: '0.5rem', verticalAlign: 'middle' }}>
-                      <img src="/utp-logo.png" alt="UTP Logo" style={{ maxHeight: '55px', maxWidth: '100%', objectFit: 'contain' }} />
-                      <div style={{ fontSize: '0.62rem', fontWeight: 'bold', marginTop: '0.2rem', textTransform: 'uppercase', color: '#000' }}>
-                        UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
-                      </div>
-                    </td>
-                    <td style={{ width: '56%', border: '1.5px solid #000', textAlign: 'center', padding: '0.5rem', verticalAlign: 'middle' }}>
-                      <div style={{ fontSize: '0.92rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#000' }}>
-                        LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-                      </div>
-                      <div style={{ fontSize: '0.82rem', fontWeight: 'bold', marginTop: '0.15rem', color: '#000' }}>
-                        REGISTROS TÉCNICOS
-                      </div>
-                      <div style={{ fontSize: '0.92rem', fontWeight: 'bold', marginTop: '0.1rem', color: '#000' }}>
-                        RT-LSMCH-056
-                      </div>
-                      <div style={{ fontSize: '0.82rem', fontWeight: 'bold', marginTop: '0.1rem', color: '#000' }}>
-                        Revisión 01
-                      </div>
-                    </td>
-                    <td style={{ width: '22%', border: '1.5px solid #000', textAlign: 'center', padding: '0.5rem', verticalAlign: 'middle' }}>
-                      <div style={{ fontWeight: 'bold', fontSize: '1.15rem', color: '#b91c1c' }}>LSMCH</div>
-                      <div style={{ fontSize: '0.62rem', color: '#0369a1', fontWeight: 'bold' }}>Laboratorio de Suelos y Materiales</div>
-                      <div style={{ fontSize: '0.58rem', color: '#047857', fontWeight: 'bold' }}>Chiriquí</div>
-                      <div style={{ fontSize: '0.62rem', fontWeight: 'bold', marginTop: '0.2rem', borderTop: '1px solid #000', paddingTop: '0.2rem', color: '#000' }}>
-                        LABORATORIO DE SUELOS Y MATERIALES
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td colSpan="3" style={{ border: '1.5px solid #000', background: '#f3f4f6', textAlign: 'center', padding: '0.45rem', fontWeight: 'bold', fontSize: '0.95rem', textTransform: 'uppercase', color: '#000', letterSpacing: '0.04em' }}>
-                      REVISIÓN DEL CERTIFICADO DE CALIBRACIÓN
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <OfficialPrintHeader
+                code="RT-LSMCH-056"
+                revision="Revisión 01"
+                title="REVISIÓN DEL CERTIFICADO DE CALIBRACIÓN"
+                marginBottom="0.5rem"
+              />
 
               {/* CAMPOS SUPERIORES DE IDENTIFICACIÓN */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', padding: '0.6rem 0.2rem', fontSize: '0.9rem', color: '#000', fontWeight: 'bold' }}>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { renderAsync } from 'docx-preview';
 import * as XLSX from 'xlsx';
+import { OfficialPrintHeader } from './OfficialPrintHeader';
 import {
   X,
   Download,
@@ -96,10 +97,22 @@ export const SgcDocumentViewer = ({ doc, onClose, onUpdateDoc }) => {
         return;
       }
 
+      const loadFileAsArrayBuffer = async (source) => {
+        if (
+          typeof source === 'string' &&
+          (source.startsWith('http://') || source.startsWith('https://') || source.startsWith('/uploads/'))
+        ) {
+          const resp = await fetch(source);
+          if (!resp.ok) throw new Error(`No se pudo descargar el archivo (HTTP ${resp.status})`);
+          return resp.arrayBuffer();
+        }
+        return base64ToArrayBuffer(source);
+      };
+
       try {
         if (effectiveFormat === 'DOCX') {
           // Renderizar Word (.docx)
-          const arrayBuffer = base64ToArrayBuffer(currentDoc.fileData);
+          const arrayBuffer = await loadFileAsArrayBuffer(currentDoc.fileData);
           if (docxContainerRef.current) {
             docxContainerRef.current.innerHTML = '';
             await renderAsync(arrayBuffer, docxContainerRef.current, null, {
@@ -115,7 +128,7 @@ export const SgcDocumentViewer = ({ doc, onClose, onUpdateDoc }) => {
           }
         } else if (effectiveFormat === 'XLSX') {
           // Renderizar Excel (.xlsx)
-          const arrayBuffer = base64ToArrayBuffer(currentDoc.fileData);
+          const arrayBuffer = await loadFileAsArrayBuffer(currentDoc.fileData);
           const wb = XLSX.read(arrayBuffer, { type: 'array' });
           if (!isCancelled) {
             setWorkbook(wb);
@@ -301,14 +314,14 @@ export const SgcDocumentViewer = ({ doc, onClose, onUpdateDoc }) => {
                   effectiveFormat === 'DOCX'
                     ? 'rgba(37, 99, 235, 0.25)'
                     : effectiveFormat === 'XLSX'
-                    ? 'rgba(16, 185, 129, 0.25)'
-                    : 'rgba(239, 68, 68, 0.25)',
+                      ? 'rgba(16, 185, 129, 0.25)'
+                      : 'rgba(239, 68, 68, 0.25)',
                 color:
                   effectiveFormat === 'DOCX'
                     ? '#60a5fa'
                     : effectiveFormat === 'XLSX'
-                    ? '#34d399'
-                    : '#f87171',
+                      ? '#34d399'
+                      : '#f87171',
                 padding: '0.5rem',
                 borderRadius: '10px',
                 display: 'flex',
@@ -359,14 +372,14 @@ export const SgcDocumentViewer = ({ doc, onClose, onUpdateDoc }) => {
                       currentDoc.status === 'V'
                         ? 'rgba(16, 185, 129, 0.15)'
                         : currentDoc.status === 'PA'
-                        ? 'rgba(245, 158, 11, 0.15)'
-                        : 'rgba(239, 68, 68, 0.15)',
+                          ? 'rgba(245, 158, 11, 0.15)'
+                          : 'rgba(239, 68, 68, 0.15)',
                     color:
                       currentDoc.status === 'V'
                         ? '#34d399'
                         : currentDoc.status === 'PA'
-                        ? '#fbbf24'
-                        : '#f87171',
+                          ? '#fbbf24'
+                          : '#f87171',
                     fontWeight: 700,
                   }}
                 >
@@ -815,63 +828,12 @@ export const SgcDocumentViewer = ({ doc, onClose, onUpdateDoc }) => {
                 </div>
 
                 {/* MEMBRETE INSTITUCIONAL OFICIAL */}
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: '120px 1fr 140px',
-                    border: '2px solid #0f172a',
-                    marginBottom: '1.5rem',
-                  }}
-                >
-                  <div
-                    style={{
-                      borderRight: '2px solid #0f172a',
-                      padding: '0.75rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <img
-                      src="/utp-logo.png"
-                      alt="UTP Logo"
-                      style={{ height: '65px', objectFit: 'contain' }}
-                      onError={(e) => {
-                        e.target.style.display = 'none';
-                      }}
-                    />
-                  </div>
-                  <div style={{ padding: '0.75rem', textAlign: 'center' }}>
-                    <div style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase' }}>
-                      Universidad Tecnológica de Panamá
-                    </div>
-                    <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#475569' }}>
-                      Centro Regional de Chiriquí &bull; Laboratorio de Suelos y Materiales (LSMCH)
-                    </div>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 900, marginTop: '0.35rem', color: '#0369a1' }}>
-                      SISTEMA DE GESTIÓN DE LA CALIDAD (ISO/IEC 17025:2017)
-                    </div>
-                    <div style={{ fontSize: '0.72rem', fontStyle: 'italic', color: '#64748b' }}>
-                      Documento Oficial Controlado &bull; Cláusula 8.3
-                    </div>
-                  </div>
-                  <div
-                    style={{
-                      borderLeft: '2px solid #0f172a',
-                      padding: '0.5rem',
-                      fontSize: '0.7rem',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'center',
-                      gap: '0.2rem',
-                    }}
-                  >
-                    <div><strong>Código:</strong> {currentDoc.code}</div>
-                    <div><strong>Revisión:</strong> {currentDoc.revision || '01'}</div>
-                    <div><strong>Versión:</strong> {currentDoc.version || '---'}</div>
-                    <div><strong>Fecha:</strong> {currentDoc.fechaAprobacion || '---'}</div>
-                  </div>
-                </div>
+                <OfficialPrintHeader
+                  code={currentDoc.code}
+                  revision={`Revisión ${currentDoc.revision || '01'}`}
+                  title={currentDoc.title}
+                  marginBottom="1.5rem"
+                />
 
                 {/* TÍTULO PRINCIPAL DEL DOCUMENTO */}
                 <div

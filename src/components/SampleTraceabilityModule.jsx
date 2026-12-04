@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { OfficialPrintHeader } from './OfficialPrintHeader';
 import {
   FlaskConical,
   Plus,
@@ -486,31 +487,13 @@ export const SampleTraceabilityModule = () => {
       {/* DOCUMENTO IMPRESO DE TRAZABILIDAD OFICIAL RT-LSMCH-MUESTRAS */}
       {selectedSample && (
         <div className="print-page" style={{ background: '#ffffff', color: '#000000', padding: '2rem', borderRadius: '8px', fontFamily: 'Arial, sans-serif' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', border: '2px solid #000', marginBottom: '1rem' }}>
-            <tbody>
-              <tr>
-                <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                  <img src="/utp-logo.png" alt="UTP Logo" style={{ maxHeight: '55px', maxWidth: '100%', objectFit: 'contain' }} />
-                  <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.2rem' }}>UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</div>
-                </td>
-                <td style={{ width: '56%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 'bold' }}>LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ</div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '0.1rem' }}>REGISTROS TÉCNICOS DE TRAZABILIDAD</div>
-                  <div style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>RT-LSMCH-MUESTRAS</div>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>Revisión 01</div>
-                </td>
-                <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                  <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#b91c1c' }}>LSMCH</div>
-                  <div style={{ fontSize: '0.65rem', color: '#0369a1', fontWeight: 'bold' }}>Laboratorio de Suelos y Materiales</div>
-                </td>
-              </tr>
-              <tr>
-                <td colSpan="3" style={{ border: '1px solid #000', background: '#e0f2fe', textAlign: 'center', padding: '0.35rem', fontWeight: 'bold', fontSize: '0.9rem', color: '#0369a1' }}>
-                  HOJA DE TRAZABILIDAD Y CADENA DE CUSTODIA DE MUESTRA
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <OfficialPrintHeader
+            code="RT-LSMCH-MUESTRAS"
+            category="REGISTROS TÉCNICOS DE TRAZABILIDAD"
+            revision="Revisión 01"
+            title="HOJA DE TRAZABILIDAD Y CADENA DE CUSTODIA DE MUESTRA"
+            marginBottom="1rem"
+          />
 
           <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #000', fontSize: '0.82rem', marginBottom: '1.25rem' }}>
             <tbody>

@@ -8,6 +8,8 @@ export const LAB_INFO = {
   acronym: 'LSMCH',
   center: 'CR. CHIRIQUÍ',
   revision: 'Revisión 01',
+  logoUrl: '/utp-logo.png',
+  lsmchLogoUrl: '/lsmch-logo.png',
 };
 
 export const CATEGORIES = {
@@ -566,122 +568,2801 @@ export const INITIAL_CLIENTS = [
 
 // --- CATÁLOGO DE SERVICIOS Y ENSAYOS DE LABORATORIO ---
 export const INITIAL_SERVICES_CATALOG = [
-  // --- SUELOS ---
   {
-    id: 'SRV-SU-001',
-    codigoEnsayo: '0001',
-    nombre: 'Análisis Granulométrico por Tamizado (Suelos)',
-    area: 'Suelos',
-    norma: 'ASTM D422 / AASHTO T88',
-    precioUnitario: 65.00,
-    tiempoEntregaDias: 3,
-    muestraRequerida: '15 kg de muestra alterada',
-    descripcion: 'Determinación de la distribución por tamaño de partículas del suelo mediante tamices estandarizados.'
+    "id": "SRV-0001",
+    "codigoEnsayo": "0001",
+    "nombre": "Peso unitario por varillado de agregado grueso",
+    "area": "Agregados",
+    "norma": "ASTM C29/C29M / AASHTO T19/T19M",
+    "normas": [
+      "ASTM C29/C29M",
+      "AASHTO T19/T19M"
+    ],
+    "precioUnitario": 100,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 100,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 90,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 80,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
   },
   {
-    id: 'SRV-SU-002',
-    codigoEnsayo: '0002',
-    nombre: 'Límites de Atterberg (Límite Líquido y Plástico)',
-    area: 'Suelos',
-    norma: 'ASTM D4318 / AASHTO T89, T90',
-    precioUnitario: 55.00,
-    tiempoEntregaDias: 3,
-    muestraRequerida: '5 kg de muestra fina',
-    descripcion: 'Determinación de los contenidos de humedad en los límites de plasticidad y liquidez del suelo.'
+    "id": "SRV-0002",
+    "codigoEnsayo": "0002",
+    "nombre": "Prueba de colorimetría (Impurezas orgánicas)",
+    "area": "Agregados",
+    "norma": "ASTM C40/C40M / AASHTO T21/T21M",
+    "normas": [
+      "ASTM C40/C40M",
+      "AASHTO T21/T21M"
+    ],
+    "precioUnitario": 35,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 35,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 30,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 25,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
   },
   {
-    id: 'SRV-SU-003',
-    codigoEnsayo: '0003',
-    nombre: 'Compactación Proctor Modificado',
-    area: 'Suelos',
-    norma: 'ASTM D1557 / AASHTO T180',
-    precioUnitario: 95.00,
-    tiempoEntregaDias: 4,
-    muestraRequerida: '30 kg de muestra alterada',
-    descripcion: 'Determinación de la relación entre el contenido de agua y la densidad seca de suelos compactados.'
+    "id": "SRV-0003",
+    "codigoEnsayo": "0003",
+    "nombre": "Humedad superficial en agregados finos",
+    "area": "Agregados",
+    "norma": "ASTM C70",
+    "normas": [
+      "ASTM C70"
+    ],
+    "precioUnitario": 15,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 15,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 12.5,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 10,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
   },
   {
-    id: 'SRV-SU-004',
-    codigoEnsayo: '0004',
-    nombre: 'Razón de Soporte de California (CBR) en Laboratorio',
-    area: 'Suelos',
-    norma: 'ASTM D1883 / AASHTO T193',
-    precioUnitario: 180.00,
-    tiempoEntregaDias: 7,
-    muestraRequerida: '50 kg de muestra alterada',
-    descripcion: 'Evaluación de la fuerza de soporte de subrasantes, subbases y bases granulares saturadas (4 días de inmersión).'
-  },
-
-  // --- AGREGADOS ---
-  {
-    id: 'SRV-AG-001',
-    codigoEnsayo: '0005',
-    nombre: 'Desgaste Los Ángeles (Resistencia a la Abrasión)',
-    area: 'Agregados',
-    norma: 'ASTM C131 / AASHTO T96',
-    precioUnitario: 140.00,
-    tiempoEntregaDias: 4,
-    muestraRequerida: '25 kg de agregado grueso limpio',
-    descripcion: 'Determinación de la resistencia a la degradación por abrasión e impacto de agregados de tamaño menor a 1 1/2".'
-  },
-  {
-    id: 'SRV-AG-002',
-    codigoEnsayo: '0006',
-    nombre: 'Gravedad Específica y Absorción de Agregado Grueso',
-    area: 'Agregados',
-    norma: 'ASTM C127 / AASHTO T85',
-    precioUnitario: 50.00,
-    tiempoEntregaDias: 3,
-    muestraRequerida: '10 kg de agregado grueso',
-    descripcion: 'Determinación de la densidad relativa (gravedad específica) y el porcentaje de absorción en agregado grueso.'
-  },
-
-  // --- CONCRETO ---
-  {
-    id: 'SRV-CO-001',
-    codigoEnsayo: '0007',
-    nombre: 'Resistencia a la Compresión de Cilindros de Concreto',
-    area: 'Concreto',
-    norma: 'ASTM C39 / AASHTO T22',
-    precioUnitario: 18.00,
-    tiempoEntregaDias: 1,
-    muestraRequerida: '1 Cilindro estándar de 4"x8" o 6"x12"',
-    descripcion: 'Ensayo a compresión axial de especímenes cilíndricos de concreto curado.'
+    "id": "SRV-0004",
+    "codigoEnsayo": "0004",
+    "nombre": "Prueba de desgaste por sulfatos",
+    "area": "Agregados",
+    "norma": "ASTM C88/C88M / AASHTO T104",
+    "normas": [
+      "ASTM C88/C88M",
+      "AASHTO T104"
+    ],
+    "precioUnitario": 80,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 80,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 75,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 70,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
   },
   {
-    id: 'SRV-CO-002',
-    codigoEnsayo: '0008',
-    nombre: 'Extracción y Ensayo a Compresión de Núcleos de Concreto',
-    area: 'Concreto',
-    norma: 'ASTM C42 / AASHTO T24',
-    precioUnitario: 85.00,
-    tiempoEntregaDias: 4,
-    muestraRequerida: 'Núcleo extraído de estructura',
-    descripcion: 'Acondicionamiento, refrentado (capping) y ruptura a compresión de núcleo diamantado.'
+    "id": "SRV-0005",
+    "codigoEnsayo": "0005",
+    "nombre": "Densidad específica y porcentaje de absorción en agregado grueso",
+    "area": "Agregados",
+    "norma": "ASTM C127 / AASHTO T85",
+    "normas": [
+      "ASTM C127",
+      "AASHTO T85"
+    ],
+    "precioUnitario": 80,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 80,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 70,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 60,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
   },
-
-  // --- ASFALTO ---
   {
-    id: 'SRV-AS-001',
-    codigoEnsayo: '0009',
-    nombre: 'Contenido de Asfalto por Extracción centrífuga',
-    area: 'Asfalto',
-    norma: 'ASTM D2172 / AASHTO T164',
-    precioUnitario: 120.00,
-    tiempoEntregaDias: 3,
-    muestraRequerida: '3 kg de mezcla asfáltica en caliente',
-    descripcion: 'Determinación del porcentaje de ligante asfáltico en mezclas bituminosas mediante solvente.'
+    "id": "SRV-0006",
+    "codigoEnsayo": "0006",
+    "nombre": "Densidad específica y porcentaje de absorción en agregado fino",
+    "area": "Agregados",
+    "norma": "ASTM C128 / AASHTO T84",
+    "normas": [
+      "ASTM C128",
+      "AASHTO T84"
+    ],
+    "precioUnitario": 80,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 80,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 70,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 60,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
   },
   {
-    id: 'SRV-AS-002',
-    codigoEnsayo: '0010',
-    nombre: 'Estabilidad y Flujo Marshall',
-    area: 'Asfalto',
-    norma: 'ASTM D6927 / AASHTO T245',
-    precioUnitario: 160.00,
-    tiempoEntregaDias: 4,
-    muestraRequerida: '3 Probetas Marshall o mezcla suelta',
-    descripcion: 'Determinación de la resistencia a la deformación plástica de probetas compactadas de mezcla asfáltica.'
+    "id": "SRV-0007",
+    "codigoEnsayo": "0007",
+    "nombre": "Desgastes de Los Ángeles",
+    "area": "Agregados",
+    "norma": "ASTM C131/C131M / AASHTO T96",
+    "normas": [
+      "ASTM C131/C131M",
+      "AASHTO T96"
+    ],
+    "precioUnitario": 120,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 120,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 100,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 80,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0008",
+    "codigoEnsayo": "0008",
+    "nombre": "Análisis granulométrico de agregado fino",
+    "area": "Agregados",
+    "norma": "ASTM C136/C136M / AASHTO T27",
+    "normas": [
+      "ASTM C136/C136M",
+      "AASHTO T27"
+    ],
+    "precioUnitario": 50,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 50,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 45,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 40,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0009",
+    "codigoEnsayo": "0009",
+    "nombre": "Prueba para determinar los terrones de arcilla y partículas desmenuzables en agregados",
+    "area": "Agregados",
+    "norma": "ASTM C142/C142M / AASHTO T112",
+    "normas": [
+      "ASTM C142/C142M",
+      "AASHTO T112"
+    ],
+    "precioUnitario": 50,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 50,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 45,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 40,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0010",
+    "codigoEnsayo": "0010",
+    "nombre": "Desgastes de Los Ángeles para agregados de gran tamaño",
+    "area": "Agregados",
+    "norma": "ASTM C535",
+    "normas": [
+      "ASTM C535"
+    ],
+    "precioUnitario": 200,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 200,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 150,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 125,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0011",
+    "codigoEnsayo": "0011",
+    "nombre": "Contenido total de agua evaporable del agregado mediante secado",
+    "area": "Agregados",
+    "norma": "ASTM C566 / AASHTO T255",
+    "normas": [
+      "ASTM C566",
+      "AASHTO T255"
+    ],
+    "precioUnitario": 20,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 20,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 17.5,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 15,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0012",
+    "codigoEnsayo": "0012",
+    "nombre": "Contenido de vacíos no compactados en agregado fino",
+    "area": "Agregados",
+    "norma": "ASTM C1252",
+    "normas": [
+      "ASTM C1252"
+    ],
+    "precioUnitario": 50,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 50,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 45,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 40,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0013",
+    "codigoEnsayo": "0013",
+    "nombre": "Muestreo de Agregados",
+    "area": "Agregados",
+    "norma": "ASTM D75/D75M",
+    "normas": [
+      "ASTM D75/D75M"
+    ],
+    "precioUnitario": 40,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 40,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 35,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 30,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0014",
+    "codigoEnsayo": "0014",
+    "nombre": "Proctor estándar",
+    "area": "Suelos",
+    "norma": "ASTM D698 / AASHTO T99",
+    "normas": [
+      "ASTM D698",
+      "AASHTO T99"
+    ],
+    "precioUnitario": 100,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 100,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 90,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 80,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0015",
+    "codigoEnsayo": "0015",
+    "nombre": "Densidad específica de los sólidos de un suelo",
+    "area": "Suelos",
+    "norma": "ASTM D854 / AASHTO T100",
+    "normas": [
+      "ASTM D854",
+      "AASHTO T100"
+    ],
+    "precioUnitario": 50,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 50,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 45,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 40,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0016",
+    "codigoEnsayo": "0016",
+    "nombre": "Cantidad de material más fino que el tamiz de 0,075 mm (tamiz No. 200) en suelos por lavado",
+    "area": "Suelos",
+    "norma": "ASTM D1140",
+    "normas": [
+      "ASTM D1140"
+    ],
+    "precioUnitario": 50,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 50,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 45,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 35,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0017",
+    "codigoEnsayo": "0017",
+    "nombre": "Muestreo de suelos mediante perforaciones con barreno",
+    "area": "Suelos",
+    "norma": "ASTM D1452/D1452M",
+    "normas": [
+      "ASTM D1452/D1452M"
+    ],
+    "precioUnitario": 40,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 40,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 35,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 30,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0018",
+    "codigoEnsayo": "0018",
+    "nombre": "Práctica estándar para especificar color por el Sistema Munsell",
+    "area": "Suelos / Agregados",
+    "norma": "ASTM D1535",
+    "normas": [
+      "ASTM D1535"
+    ],
+    "precioUnitario": 10,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 10,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 7.5,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 5,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0019",
+    "codigoEnsayo": "0019",
+    "nombre": "Densidad de campo método de cono de arena",
+    "area": "Suelos",
+    "norma": "ASTM D1556/D1556M / AASHTO T191",
+    "normas": [
+      "ASTM D1556/D1556M",
+      "AASHTO T191"
+    ],
+    "precioUnitario": 45,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 45,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 40,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 35,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0020",
+    "codigoEnsayo": "0020",
+    "nombre": "Proctor Modificado",
+    "area": "Suelos",
+    "norma": "ASTM D1557 / AASHTO T180",
+    "normas": [
+      "ASTM D1557",
+      "AASHTO T180"
+    ],
+    "precioUnitario": 120,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 120,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 100,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 80,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0021",
+    "codigoEnsayo": "0021",
+    "nombre": "Prueba de CBR",
+    "area": "Suelos",
+    "norma": "ASTM D1883 / AASHTO T193",
+    "normas": [
+      "ASTM D1883",
+      "AASHTO T193"
+    ],
+    "precioUnitario": 200,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 200,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 180,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 160,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0022",
+    "codigoEnsayo": "0022",
+    "nombre": "Prueba de compresión no confinada de suelos cohesivos",
+    "area": "Suelos",
+    "norma": "ASTM D2166 / AASHTO T208",
+    "normas": [
+      "ASTM D2166",
+      "AASHTO T208"
+    ],
+    "precioUnitario": 65,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 65,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 58,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 50,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0023",
+    "codigoEnsayo": "0023",
+    "nombre": "Contenido de Humedad",
+    "area": "Suelos / Agregados / Roca",
+    "norma": "ASTM D2216 / AASHTO T265",
+    "normas": [
+      "ASTM D2216",
+      "AASHTO T265"
+    ],
+    "precioUnitario": 10,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 10,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 7.5,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 5,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0024",
+    "codigoEnsayo": "0024",
+    "nombre": "Equivalente de arena",
+    "area": "Agregados",
+    "norma": "ASTM D2419 / AASHTO T176",
+    "normas": [
+      "ASTM D2419",
+      "AASHTO T176"
+    ],
+    "precioUnitario": 100,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 100,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 75,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 50,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0025",
+    "codigoEnsayo": "0025",
+    "nombre": "Permeabilidad de Suelos Granulares (Cabeza Constante)",
+    "area": "Agregados",
+    "norma": "ASTM D2434 / AASHTO T215",
+    "normas": [
+      "ASTM D2434",
+      "AASHTO T215"
+    ],
+    "precioUnitario": 100,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 100,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 90,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 75,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0026",
+    "codigoEnsayo": "0026",
+    "nombre": "Consolidación unidimensional de suelos utilizando incrementos de carga",
+    "area": "Suelos",
+    "norma": "ASTM D2435 / AASHTO T216",
+    "normas": [
+      "ASTM D2435",
+      "AASHTO T216"
+    ],
+    "precioUnitario": 180,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 180,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 150,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 120,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0027",
+    "codigoEnsayo": "0027",
+    "nombre": "Prueba estándar de clasificación de suelos (Granulometría, Límites de Atterberg)",
+    "area": "Suelos / Agregados",
+    "norma": "ASTM D2487",
+    "normas": [
+      "ASTM D2487"
+    ],
+    "precioUnitario": 120,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 120,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 100,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 80,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0028",
+    "codigoEnsayo": "0028",
+    "nombre": "Prueba de corte directo",
+    "area": "Suelos",
+    "norma": "ASTM D3080 / AASHTO T236",
+    "normas": [
+      "ASTM D3080",
+      "AASHTO T236"
+    ],
+    "precioUnitario": 100,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 100,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 80,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 70,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0029",
+    "codigoEnsayo": "0029",
+    "nombre": "Muestreo aleatorio de materiales de construcción (por muestra)",
+    "area": "Suelos",
+    "norma": "ASTM D3665 / AASHTO R9",
+    "normas": [
+      "ASTM D3665",
+      "AASHTO R9"
+    ],
+    "precioUnitario": 75,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 75,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 70,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 65,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0030",
+    "codigoEnsayo": "0030",
+    "nombre": "Prueba de Atterberg (Límite Líquido, Límite Plástico e Índice de Plasticidad)",
+    "area": "Suelos",
+    "norma": "ASTM D4318 / AASHTO T89, T90",
+    "normas": [
+      "ASTM D4318",
+      "AASHTO T89, T90"
+    ],
+    "precioUnitario": 60,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 60,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 55,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 50,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0031",
+    "codigoEnsayo": "0031",
+    "nombre": "Consolidación unidimensional de suelos",
+    "area": "Suelos",
+    "norma": "ASTM D4546",
+    "normas": [
+      "ASTM D4546"
+    ],
+    "precioUnitario": 150,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 150,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 140,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 120,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0032",
+    "codigoEnsayo": "0032",
+    "nombre": "Porcentaje de partículas fracturadas en el agregado grueso",
+    "area": "Agregados",
+    "norma": "ASTM D5821",
+    "normas": [
+      "ASTM D5821"
+    ],
+    "precioUnitario": 70,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 70,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 60,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 50,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0033",
+    "codigoEnsayo": "0033",
+    "nombre": "Análisis granulométrico de suelos completo (Tarifa 1 — Base B/.80.00)",
+    "area": "Suelos",
+    "norma": "ASTM D6913 / AASHTO T311",
+    "normas": [
+      "ASTM D6913",
+      "AASHTO T311"
+    ],
+    "precioUnitario": 80,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 80,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 50,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 35,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0034",
+    "codigoEnsayo": "0034",
+    "nombre": "Análisis granulométrico de suelos completo (Tarifa 2 — Base B/.150.00)",
+    "area": "Suelos",
+    "norma": "ASTM D6913 / AASHTO T311",
+    "normas": [
+      "ASTM D6913",
+      "AASHTO T311"
+    ],
+    "precioUnitario": 150,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 150,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 100,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 75,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0035",
+    "codigoEnsayo": "0035",
+    "nombre": "Ensayo DCP (Penetrómetro de cono dinámico para pavimentos poco profundos)",
+    "area": "Suelos",
+    "norma": "ASTM D6951/D6951M",
+    "normas": [
+      "ASTM D6951/D6951M"
+    ],
+    "precioUnitario": 100,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 100,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 85,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 75,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0036",
+    "codigoEnsayo": "0036",
+    "nombre": "Muestreo de suelos en bloques intactos (cúbicos y cilíndricos)",
+    "area": "Suelos",
+    "norma": "ASTM D7015/D7015M",
+    "normas": [
+      "ASTM D7015/D7015M"
+    ],
+    "precioUnitario": 80,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 80,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 75,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 70,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0037",
+    "codigoEnsayo": "0037",
+    "nombre": "Densidad (peso unitario) de especímenes de suelo",
+    "area": "Suelos",
+    "norma": "ASTM D7263 / AASHTO T233",
+    "normas": [
+      "ASTM D7263",
+      "AASHTO T233"
+    ],
+    "precioUnitario": 90,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 90,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 80,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 70,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0038",
+    "codigoEnsayo": "0038",
+    "nombre": "Análisis de tamaño de partículas (Hidrometría)",
+    "area": "Suelos",
+    "norma": "ASTM D7928 / AASHTO T88",
+    "normas": [
+      "ASTM D7928",
+      "AASHTO T88"
+    ],
+    "precioUnitario": 100,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 100,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 87.5,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 75,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0039",
+    "codigoEnsayo": "0039",
+    "nombre": "Prueba de percolación (2 hoyos)",
+    "area": "Suelos",
+    "norma": "No normada",
+    "normas": [
+      "No normada"
+    ],
+    "precioUnitario": 100,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 100,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0040",
+    "codigoEnsayo": "0040",
+    "nombre": "Evaluación de especificaciones - Agregado fino para el concreto",
+    "area": "Agregados",
+    "norma": "ETG MOP, Cap. 13",
+    "normas": [
+      "ETG MOP, Cap. 13"
+    ],
+    "precioUnitario": 450,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 450,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 400,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 350,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0041",
+    "codigoEnsayo": "0041",
+    "nombre": "Evaluación de especificaciones - Agregado grueso para el concreto",
+    "area": "Agregados",
+    "norma": "ETG MOP, Cap. 13",
+    "normas": [
+      "ETG MOP, Cap. 13"
+    ],
+    "precioUnitario": 650,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 650,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 600,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 550,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0042",
+    "codigoEnsayo": "0042",
+    "nombre": "Evaluación de especificaciones - Material selecto o subbase",
+    "area": "Suelos",
+    "norma": "ETG MOP, Cap. 21",
+    "normas": [
+      "ETG MOP, Cap. 21"
+    ],
+    "precioUnitario": 670,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 670,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 550,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 500,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0043",
+    "codigoEnsayo": "0043",
+    "nombre": "Evaluación de especificaciones - Agregados pétreos",
+    "area": "Suelos",
+    "norma": "ETG MOP, Cap. 22",
+    "normas": [
+      "ETG MOP, Cap. 22"
+    ],
+    "precioUnitario": 800,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 800,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 700,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 600,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0044",
+    "codigoEnsayo": "0044",
+    "nombre": "Evaluación de especificaciones - Material secante para riego de imprimación",
+    "area": "Agregados",
+    "norma": "ETG MOP, Cap. 23",
+    "normas": [
+      "ETG MOP, Cap. 23"
+    ],
+    "precioUnitario": 100,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 100,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 90,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 80,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0045",
+    "codigoEnsayo": "0045",
+    "nombre": "Evaluación de especificaciones - Agregado fino para pavimento de cemento Portland",
+    "area": "Agregados",
+    "norma": "ETG MOP, Cap. 31",
+    "normas": [
+      "ETG MOP, Cap. 31"
+    ],
+    "precioUnitario": 450,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 450,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 425,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 400,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0046",
+    "codigoEnsayo": "0046",
+    "nombre": "Evaluación de especificaciones - Agregado grueso para pavimento de cemento Portland",
+    "area": "Agregados",
+    "norma": "ETG MOP, Cap. 31",
+    "normas": [
+      "ETG MOP, Cap. 31"
+    ],
+    "precioUnitario": 500,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 500,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 400,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 300,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0047",
+    "codigoEnsayo": "0047",
+    "nombre": "Prueba a Cilindros de Concreto (7 y 28 días de ensayo, incluye: muestreo, temperatura, Asentamiento, toma de cilindros, curado y compresión)",
+    "area": "Concreto",
+    "norma": "ASTM C172, ASTM C143, ASTM C1064, ASTM C31, ASTM C39",
+    "normas": [
+      "ASTM C172, ASTM C143, ASTM C1064, ASTM C31, ASTM C39"
+    ],
+    "precioUnitario": 145,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 145,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 135,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 130,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0048",
+    "codigoEnsayo": "0048",
+    "nombre": "Prueba a Cilindros de Concreto (7, 14 y 28 días de ensayo, incluye: muestreo, temperatura, Asentamiento, toma de cilindros, curado y compresión)",
+    "area": "Concreto",
+    "norma": "ASTM C172, ASTM C143, ASTM C1064, ASTM C31, ASTM C39",
+    "normas": [
+      "ASTM C172, ASTM C143, ASTM C1064, ASTM C31, ASTM C39"
+    ],
+    "precioUnitario": 195,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 195,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 180,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 170,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0049",
+    "codigoEnsayo": "0049",
+    "nombre": "Control de Calidad (Temperatura y Asentamiento)",
+    "area": "Concreto",
+    "norma": "ASTM C1064, ASTM C143",
+    "normas": [
+      "ASTM C1064, ASTM C143"
+    ],
+    "precioUnitario": 15,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 15,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 12,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 10,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0050",
+    "codigoEnsayo": "0050",
+    "nombre": "Peso Unitario en laboratorio",
+    "area": "Concreto",
+    "norma": "ASTM C138",
+    "normas": [
+      "ASTM C138"
+    ],
+    "precioUnitario": 50,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 50,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0051",
+    "codigoEnsayo": "0051",
+    "nombre": "Peso Unitario en campo",
+    "area": "Concreto",
+    "norma": "ASTM C138",
+    "normas": [
+      "ASTM C138"
+    ],
+    "precioUnitario": 75,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 75,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0052",
+    "codigoEnsayo": "0052",
+    "nombre": "Contenido de aire por el método de presión en laboratorio",
+    "area": "Concreto",
+    "norma": "ASTM C231",
+    "normas": [
+      "ASTM C231"
+    ],
+    "precioUnitario": 75,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 75,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0053",
+    "codigoEnsayo": "0053",
+    "nombre": "Contenido de aire por el método de presión en campo",
+    "area": "Concreto",
+    "norma": "ASTM C21",
+    "normas": [
+      "ASTM C21"
+    ],
+    "precioUnitario": 100,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 100,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0054",
+    "codigoEnsayo": "0054",
+    "nombre": "Prueba a Viguetas de Concreto (7 y 28 días de ensayo, incluye: muestreo, temperatura, revenimiento, toma de vigueta, curado y módulo de rotura)",
+    "area": "Concreto",
+    "norma": "ASTM C172, ASTM C143, ASTM C1064, ASTM C31, ASTM C78",
+    "normas": [
+      "ASTM C172, ASTM C143, ASTM C1064, ASTM C31, ASTM C78"
+    ],
+    "precioUnitario": 200,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 200,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 190,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 180,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0055",
+    "codigoEnsayo": "0055",
+    "nombre": "Diseño de Mezcla según ACI (sin aditivos)*",
+    "area": "Concreto",
+    "norma": "ACI 211",
+    "normas": [
+      "ACI 211"
+    ],
+    "precioUnitario": 2000,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 2000,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": null,
+        "precio": 1800,
+        "etiqueta": "2 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0056",
+    "codigoEnsayo": "0056",
+    "nombre": "Diseño de Mezcla según ACI (con aditivos)*",
+    "area": "Concreto",
+    "norma": "ACI 211",
+    "normas": [
+      "ACI 211"
+    ],
+    "precioUnitario": 2500,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 2500,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": null,
+        "precio": 2000,
+        "etiqueta": "2 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0057",
+    "codigoEnsayo": "0057",
+    "nombre": "Verificación de dosificación de diseño de concreto normal",
+    "area": "Concreto",
+    "norma": "ASTM C172, ASTM C1064, ASTM C143, ASTM C31, ASTM C39",
+    "normas": [
+      "ASTM C172, ASTM C1064, ASTM C143, ASTM C31, ASTM C39"
+    ],
+    "precioUnitario": 500,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 500,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0058",
+    "codigoEnsayo": "0058",
+    "nombre": "Verificación de dosificación de diseño de concreto a flexión**",
+    "area": "Concreto",
+    "norma": "ASTM C172, ASTM C1064, ASTM C143, ASTM C31, ASTM C78",
+    "normas": [
+      "ASTM C172, ASTM C1064, ASTM C143, ASTM C31, ASTM C78"
+    ],
+    "precioUnitario": 750,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 750,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0059",
+    "codigoEnsayo": "0059",
+    "nombre": "Prueba a compresión de Bloques de Concreto (Bloques 4\")",
+    "area": "Concreto",
+    "norma": "COPANIT 48-2001/ COPANIT 163-2001",
+    "normas": [
+      "COPANIT 48-2001/ COPANIT 163-2001"
+    ],
+    "precioUnitario": 110,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 110,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 105,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 100,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0060",
+    "codigoEnsayo": "0060",
+    "nombre": "Prueba a compresión de Bloques de Concreto (Bloques 6\")",
+    "area": "Concreto",
+    "norma": "COPANIT 48-2001/ COPANIT 163-2001",
+    "normas": [
+      "COPANIT 48-2001/ COPANIT 163-2001"
+    ],
+    "precioUnitario": 110,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 110,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 105,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 100,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0061",
+    "codigoEnsayo": "0061",
+    "nombre": "Prueba a compresión de Bloques de Concreto (Bloques 8\")",
+    "area": "Concreto",
+    "norma": "COPANIT 48-2001/ COPANIT 163-2001",
+    "normas": [
+      "COPANIT 48-2001/ COPANIT 163-2001"
+    ],
+    "precioUnitario": 120,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 120,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 115,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 110,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0062",
+    "codigoEnsayo": "0062",
+    "nombre": "Evaluación bloques de arcilla para Mampostería (10 unidades)",
+    "area": "Concreto",
+    "norma": "ASTM C140, COPANIT No.230, COPANIT No.229. ASTM C56, ASTM C67",
+    "normas": [
+      "ASTM C140, COPANIT No.230, COPANIT No.229. ASTM C56, ASTM C67"
+    ],
+    "precioUnitario": 175,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 175,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 160,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 150,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0063",
+    "codigoEnsayo": "0063",
+    "nombre": "Evaluación de la Resistencia a compresión de Bloques Lincoln",
+    "area": "Concreto",
+    "norma": "ASTM C140, ASTM C497",
+    "normas": [
+      "ASTM C140, ASTM C497"
+    ],
+    "precioUnitario": 1060,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 1060,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0064",
+    "codigoEnsayo": "0064",
+    "nombre": "Evaluación de la Resistencia a flexión de Bloques Lincoln",
+    "area": "Concreto",
+    "norma": "ASTM C140, ASTM C497",
+    "normas": [
+      "ASTM C140, ASTM C497"
+    ],
+    "precioUnitario": 580,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 580,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0065",
+    "codigoEnsayo": "0065",
+    "nombre": "Evaluación de calidad de adoquines sin flexión",
+    "area": "Concreto",
+    "norma": "ASTM C140, ASTM C902, ASTM C936, ASTM C1272",
+    "normas": [
+      "ASTM C140, ASTM C902, ASTM C936, ASTM C1272"
+    ],
+    "precioUnitario": 350,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 350,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0066",
+    "codigoEnsayo": "0066",
+    "nombre": "Evaluación de calidad de adoquines compresión y flexión",
+    "area": "Concreto",
+    "norma": "ASTM C140, ASTM C902, ASTM C936, ASTM C1272",
+    "normas": [
+      "ASTM C140, ASTM C902, ASTM C936, ASTM C1272"
+    ],
+    "precioUnitario": 455,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 455,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0067",
+    "codigoEnsayo": "0067",
+    "nombre": "Extracción, corte y compresión a núcleo de diámetro externo de 3\" y 4\", hasta 8\" de largo",
+    "area": "Concreto",
+    "norma": "ACI 318S, ASTM C42",
+    "normas": [
+      "ACI 318S, ASTM C42"
+    ],
+    "precioUnitario": 175,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 175,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": null,
+        "precio": 105,
+        "etiqueta": "2 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0068",
+    "codigoEnsayo": "0068",
+    "nombre": "Extracción, corte y compresión a núcleo de diámetro externo de 3\" y 4\", hasta 17\" de largo",
+    "area": "Concreto",
+    "norma": "ASTM C140, ASTM C902, ASTM C936, ASTM C1272",
+    "normas": [
+      "ASTM C140, ASTM C902, ASTM C936, ASTM C1272"
+    ],
+    "precioUnitario": 250,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 250,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0069",
+    "codigoEnsayo": "0069",
+    "nombre": "Dimensionamiento de núcleo",
+    "area": "Concreto",
+    "norma": "ASTM C42",
+    "normas": [
+      "ASTM C42"
+    ],
+    "precioUnitario": 10,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 10,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0070",
+    "codigoEnsayo": "0070",
+    "nombre": "Compresión de cilindros de concreto",
+    "area": "Concreto",
+    "norma": "ASTM C39",
+    "normas": [
+      "ASTM C39"
+    ],
+    "precioUnitario": 15,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 15,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0071",
+    "codigoEnsayo": "0071",
+    "nombre": "Compresión simple de núcleo de concreto",
+    "area": "Concreto",
+    "norma": "ACI 318, ASTM C617, ASTM C42",
+    "normas": [
+      "ACI 318, ASTM C617, ASTM C42"
+    ],
+    "precioUnitario": 20,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 20,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0072",
+    "codigoEnsayo": "0072",
+    "nombre": "Reparación de la perforación con reparador tipo mortero (uso general)",
+    "area": "Concreto",
+    "norma": "No normada",
+    "normas": [
+      "No normada"
+    ],
+    "precioUnitario": 20,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 20,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0073",
+    "codigoEnsayo": "0073",
+    "nombre": "Prueba brasileña (tensión directa)",
+    "area": "Concreto",
+    "norma": "ASTM C496",
+    "normas": [
+      "ASTM C496"
+    ],
+    "precioUnitario": 25,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 25,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0074",
+    "codigoEnsayo": "0074",
+    "nombre": "Determinación de espesor de elemento de concreto por núcleo extraído",
+    "area": "Concreto",
+    "norma": "No normada",
+    "normas": [
+      "No normada"
+    ],
+    "precioUnitario": 15,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 15,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0075",
+    "codigoEnsayo": "0075",
+    "nombre": "Determinación de espesor de capa base por núcleo extraído",
+    "area": "Concreto",
+    "norma": "No normada",
+    "normas": [
+      "No normada"
+    ],
+    "precioUnitario": 15,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 15,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0076",
+    "codigoEnsayo": "0076",
+    "nombre": "Preparación de superficie para ensayo de esclerómetro",
+    "area": "Concreto",
+    "norma": "ASTM C805",
+    "normas": [
+      "ASTM C805"
+    ],
+    "precioUnitario": 12.5,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 12.5,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0077",
+    "codigoEnsayo": "0077",
+    "nombre": "Ensayo de esclerómetro o martillo de rebote*",
+    "area": "Concreto",
+    "norma": "ASTM C805",
+    "normas": [
+      "ASTM C805"
+    ],
+    "precioUnitario": 75,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 75,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0078",
+    "codigoEnsayo": "0078",
+    "nombre": "Compresión de Tubo de concreto de 30 a 60 cm – Clase III",
+    "area": "Concreto",
+    "norma": "ASTM C497",
+    "normas": [
+      "ASTM C497"
+    ],
+    "precioUnitario": 250,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 250,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0079",
+    "codigoEnsayo": "0079",
+    "nombre": "Compresión de Tubo de concreto de 75 a 105 cm – Clase III",
+    "area": "Concreto",
+    "norma": "ASTM C497",
+    "normas": [
+      "ASTM C497"
+    ],
+    "precioUnitario": 300,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 300,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0080",
+    "codigoEnsayo": "0080",
+    "nombre": "Compresión de Tubo de 120 a 150 cm – Clase III",
+    "area": "Concreto",
+    "norma": "ASTM C497",
+    "normas": [
+      "ASTM C497"
+    ],
+    "precioUnitario": 350,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 350,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0081",
+    "codigoEnsayo": "0081",
+    "nombre": "Compresión de Tubo de concreto de 180 a 210 cm – Clase III",
+    "area": "Concreto",
+    "norma": "ASTM C497",
+    "normas": [
+      "ASTM C497"
+    ],
+    "precioUnitario": 1050,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 1050,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0082",
+    "codigoEnsayo": "0082",
+    "nombre": "Compresión de Tubo de concreto de 230 a 250 cm – Clase III",
+    "area": "Concreto",
+    "norma": "ASTM C497",
+    "normas": [
+      "ASTM C497"
+    ],
+    "precioUnitario": 1200,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 1200,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0083",
+    "codigoEnsayo": "0083",
+    "nombre": "Compresión de Tubo de concreto de 30 a 60 cm – Clase IV - V",
+    "area": "Concreto",
+    "norma": "ASTM C497",
+    "normas": [
+      "ASTM C497"
+    ],
+    "precioUnitario": 670,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 670,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0084",
+    "codigoEnsayo": "0084",
+    "nombre": "Compresión de Tubo de concreto de 75 a 105 cm – Clase IV - V",
+    "area": "Concreto",
+    "norma": "ASTM C497",
+    "normas": [
+      "ASTM C497"
+    ],
+    "precioUnitario": 890,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 890,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0085",
+    "codigoEnsayo": "0085",
+    "nombre": "Compresión de Tubo de 120 a 150 cm – Clase IV - V",
+    "area": "Concreto",
+    "norma": "ASTM C497",
+    "normas": [
+      "ASTM C497"
+    ],
+    "precioUnitario": 1050,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 1050,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0086",
+    "codigoEnsayo": "0086",
+    "nombre": "Compresión de Tubo de concreto de 180 a 210 cm – Clase IV - V",
+    "area": "Concreto",
+    "norma": "ASTM C497",
+    "normas": [
+      "ASTM C497"
+    ],
+    "precioUnitario": 1150,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 1150,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0087",
+    "codigoEnsayo": "0087",
+    "nombre": "Compresión de Tubo de concreto de 230 a 250 cm – Clase IV - V",
+    "area": "Concreto",
+    "norma": "ASTM C497",
+    "normas": [
+      "ASTM C497"
+    ],
+    "precioUnitario": 1300,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 1300,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0088",
+    "codigoEnsayo": "0088",
+    "nombre": "Prueba de percusión mecánica de suelos a 6 mts de profundidad o rechazo. Incluye pruebas de penetración estándar (SPT), contenido de agua, clasificación de suelos (Límites de Atterberg, granulometría de las muestras del SPT)",
+    "area": "Suelos",
+    "norma": "ASTM D1586, ASTM D4318, ASTM D6913, ASTM D2216, ASTM D2487",
+    "normas": [
+      "ASTM D1586, ASTM D4318, ASTM D6913, ASTM D2216, ASTM D2487"
+    ],
+    "precioUnitario": 660,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 660,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0089",
+    "codigoEnsayo": "0089",
+    "nombre": "Prueba de percusión mecánica de suelos a 8 mts de profundidad o rechazo. Incluye pruebas de penetración estándar (SPT), contenido de agua, clasificación de suelos (Límites de Atterberg, granulometría de las muestras del SPT)",
+    "area": "Suelos",
+    "norma": "ASTM D1586, ASTM D4318, ASTM D6913, ASTM D854, ASTM D2216, ASTM D2487",
+    "normas": [
+      "ASTM D1586, ASTM D4318, ASTM D6913, ASTM D854, ASTM D2216, ASTM D2487"
+    ],
+    "precioUnitario": 800,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 800,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0090",
+    "codigoEnsayo": "0090",
+    "nombre": "Prueba de percusión mecánica de suelos a 10 mts de profundidad o rechazo. Incluye pruebas de penetración estándar (SPT), contenido de agua, clasificación de suelos (Límites de Atterberg, granulometría de las muestras del SPT)",
+    "area": "Suelos",
+    "norma": "ASTM D1586, ASTM D4318, ASTM D6913, ASTM D854, ASTM D2216, ASTM D2487",
+    "normas": [
+      "ASTM D1586, ASTM D4318, ASTM D6913, ASTM D854, ASTM D2216, ASTM D2487"
+    ],
+    "precioUnitario": 940,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 940,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0091",
+    "codigoEnsayo": "0091",
+    "nombre": "Prueba de percusión mecánica de suelos a 6 mts de profundidad o rechazo. Incluye pruebas de penetración estándar (SPT), contenido de agua, clasificación visual de suelos",
+    "area": "Suelos",
+    "norma": "ASTM D1586, ASTM D2216, ASTM D2488",
+    "normas": [
+      "ASTM D1586, ASTM D2216, ASTM D2488"
+    ],
+    "precioUnitario": 420,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 420,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0092",
+    "codigoEnsayo": "0092",
+    "nombre": "Prueba de percusión mecánica de suelos a 8 mts de profundidad o rechazo. Incluye pruebas de penetración estándar (SPT), contenido de agua, clasificación visual de suelos",
+    "area": "Suelos",
+    "norma": "ASTM D1586, ASTM D2216, ASTM D2488",
+    "normas": [
+      "ASTM D1586, ASTM D2216, ASTM D2488"
+    ],
+    "precioUnitario": 560,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 560,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0093",
+    "codigoEnsayo": "0093",
+    "nombre": "Prueba de percusión mecánica de suelos a 10 mts de profundidad o rechazo. Incluye pruebas de penetración estándar (SPT), contenido de agua, clasificación visual de suelos",
+    "area": "Suelos",
+    "norma": "ASTM D1586, ASTM D2216, ASTM D2488",
+    "normas": [
+      "ASTM D1586, ASTM D2216, ASTM D2488"
+    ],
+    "precioUnitario": 700,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": null,
+        "precio": 700,
+        "etiqueta": "Tarifa única"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0094",
+    "codigoEnsayo": "0094",
+    "nombre": "Análisis granulométrico de agregado grueso",
+    "area": "Agregados",
+    "norma": "ASTM C136/C136M / AASHTO T27",
+    "normas": [
+      "ASTM C136/C136M",
+      "AASHTO T27"
+    ],
+    "precioUnitario": 50,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 50,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 45,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 40,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
+  },
+  {
+    "id": "SRV-0095",
+    "codigoEnsayo": "0095",
+    "nombre": "Muestreo inalterado de suelos utilizando tubo de pared delgada para propósitos geotécnicos",
+    "area": "Suelos",
+    "norma": "ASTM D1587/D1587M / AASHTO T207",
+    "normas": [
+      "ASTM D1587/D1587M",
+      "AASHTO T207"
+    ],
+    "precioUnitario": 75,
+    "preciosEscala": [
+      {
+        "min": 1,
+        "max": 1,
+        "precio": 75,
+        "etiqueta": "1 ensayo"
+      },
+      {
+        "min": 2,
+        "max": 4,
+        "precio": 70,
+        "etiqueta": "2 a 4 ensayos"
+      },
+      {
+        "min": 5,
+        "max": null,
+        "precio": 65,
+        "etiqueta": "5 o más ensayos"
+      }
+    ],
+    "tiempoEntregaDias": 3,
+    "muestraRequerida": "",
+    "descripcion": ""
   }
 ];
 
@@ -781,9 +3462,9 @@ export const INITIAL_QUOTATIONS = [
       }
     ],
     subtotal: 550.00,
-    itbmsAplica: true,
-    itbmsMonto: 38.50,
-    total: 588.50,
+    itbmsAplica: false,
+    itbmsMonto: 0.00,
+    total: 550.00,
     status: 'Aprobada',
     observaciones: 'Tiempo estimado de ejecución: 7 días hábiles tras recibir las muestras en laboratorio. Muestras entregadas por el cliente.',
     creadoPor: 'Ing. Amir Atencio'

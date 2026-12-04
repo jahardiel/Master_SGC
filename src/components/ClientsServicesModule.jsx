@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import * as XLSX from 'xlsx';
 import { useApp, fixGarbledAccents, sanitizeClientData, formatServiceCode } from '../context/AppContext';
 import { MOVILIZACION_ZONAS_CATALOG } from '../data/initialData';
+import { OfficialPrintHeader } from './OfficialPrintHeader';
 import {
   Users,
   FileSpreadsheet,
@@ -213,6 +214,12 @@ export const ClientsServicesModule = () => {
     addQuotation,
     updateQuotation,
     deleteQuotation,
+    quotersList = [],
+    addQuoter,
+    deleteQuoter,
+    deliveryTimesList = [],
+    addDeliveryTime,
+    deleteDeliveryTime,
     serviceOrders,
     addServiceOrder,
     updateServiceOrder,
@@ -225,8 +232,6 @@ export const ClientsServicesModule = () => {
     addMobilizationZone,
     updateMobilizationZone,
     deleteMobilizationZone,
-    resetMobilizationZones,
-    resetToSeedData,
     currentRole,
     setActiveSystemModule,
     activeClientsTab,
@@ -407,8 +412,11 @@ export const ClientsServicesModule = () => {
     codigoEnsayo: '',
     nombre: '',
     area: 'Suelos',
-    norma: 'ASTM / AASHTO',
+    norma: 'ASTM D422',
+    normaEquivalente: '',
     precioUnitario: 50.00,
+    precio2a4: '',
+    precio5oMas: '',
     tiempoEntregaDias: 3,
     muestraRequerida: '',
     descripcion: '',
@@ -540,7 +548,7 @@ export const ClientsServicesModule = () => {
         viaticosMonto: quotation.viaticosMonto || 0,
         cotizadoPor: quotation.cotizadoPor || 'Licdo. Ricardo Montero',
         validezDias: quotation.validezDias || 30,
-        itbmsAplica: quotation.itbmsAplica || false,
+        itbmsAplica: false,
         tiempoEntregaInforme: quotation.tiempoEntregaInforme || '5 a 7 días hábiles',
         observaciones: quotation.observaciones || '',
         items: Array.isArray(quotation.items) ? quotation.items.map(it => ({ ...it })) : [],
@@ -628,12 +636,6 @@ export const ClientsServicesModule = () => {
     }
   };
 
-  const handleResetMobZones = () => {
-    if (confirm('¿Restaurar el tarifario de movilización oficial por defecto? Se desharán los cambios realizados.')) {
-      resetMobilizationZones();
-    }
-  };
-
   const filteredMobZones = (mobilizationZones || []).filter((m) => {
     if (!mobSearch.trim()) return true;
     const query = mobSearch.toLowerCase();
@@ -657,7 +659,41 @@ export const ClientsServicesModule = () => {
     items: [],
   });
   const [selectedServiceToAdd, setSelectedServiceToAdd] = useState('');
+  const [selectedNormToAdd, setSelectedNormToAdd] = useState('');
   const [itemQuantityInput, setItemQuantityInput] = useState(1);
+
+  // Helpers para normas múltiples (ASTM / AASHTO) y tarifas escalonadas por cantidad
+  const getServiceNormOptions = (service) => {
+    if (!service) return [];
+    if (Array.isArray(service.normas) && service.normas.length > 0) {
+      return service.normas.filter(Boolean);
+    }
+    return service.norma ? [service.norma] : ['No normada'];
+  };
+
+  const resolveServicePricing = (service, quantity) => {
+    const qty = Math.max(1, parseInt(quantity, 10) || 1);
+    const tiers = Array.isArray(service?.preciosEscala) ? service.preciosEscala : [];
+    if (tiers.length > 0) {
+      const matched =
+        tiers.find((t) => qty >= (t.min || 1) && (t.max === null || t.max === undefined || qty <= t.max)) ||
+        tiers[tiers.length - 1];
+      return {
+        unitPrice: parseFloat(matched.precio) || 0,
+        tierLabel: matched.etiqueta || (tiers.length > 1 ? `${matched.min}+ ensayos` : 'Tarifa única'),
+        hasTiers: tiers.length > 1,
+      };
+    }
+    return {
+      unitPrice: parseFloat(service?.precioUnitario) || 0,
+      tierLabel: 'Tarifa única',
+      hasTiers: false,
+    };
+  };
+
+  const availableCatalogAreas = Array.from(
+    new Set(['Suelos', 'Agregados', 'Concreto', 'Suelos / Agregados', 'Suelos / Agregados / Roca', 'Asfalto', ...servicesCatalog.map((s) => s.area).filter(Boolean)])
+  );
   const [customItemMode, setCustomItemMode] = useState(false);
   const [customItemData, setCustomItemData] = useState({
     norma: 'No normada',
@@ -673,6 +709,10 @@ export const ClientsServicesModule = () => {
   const [showOrderControlPrintModal, setShowOrderControlPrintModal] = useState(false);
   const [showAddResponsibleModal, setShowAddResponsibleModal] = useState(false);
   const [newResponsibleInput, setNewResponsibleInput] = useState('');
+  const [showManageQuotersModal, setShowManageQuotersModal] = useState(false);
+  const [newQuoterInput, setNewQuoterInput] = useState('');
+  const [showManageDeliveryTimesModal, setShowManageDeliveryTimesModal] = useState(false);
+  const [newDeliveryTimeInput, setNewDeliveryTimeInput] = useState('');
   const [requestResponsiblesList, setRequestResponsiblesList] = useState(() => {
     try {
       const saved = localStorage.getItem('lsmch_request_responsibles');
@@ -829,9 +869,9 @@ export const ClientsServicesModule = () => {
   const filteredServices = servicesCatalog.filter((s) => {
     const term = serviceSearch.toLowerCase();
     const matchTerm =
-      s.nombre.toLowerCase().includes(term) ||
-      s.codigoEnsayo.toLowerCase().includes(term) ||
-      s.norma.toLowerCase().includes(term);
+      (s.nombre || '').toLowerCase().includes(term) ||
+      (s.codigoEnsayo || '').toLowerCase().includes(term) ||
+      (s.norma || '').toLowerCase().includes(term);
     const matchArea = areaFilter === 'ALL' || s.area === areaFilter;
     return matchTerm && matchArea;
   });
@@ -869,19 +909,19 @@ export const ClientsServicesModule = () => {
   const filteredQuotations = quotations.filter((q) => {
     const term = quoteSearch.toLowerCase();
     return (
-      q.numeroCotizacion.toLowerCase().includes(term) ||
-      q.clientNombre.toLowerCase().includes(term) ||
-      (q.proyecto && q.proyecto.toLowerCase().includes(term))
+      (q.numeroCotizacion || '').toLowerCase().includes(term) ||
+      (q.clientNombre || '').toLowerCase().includes(term) ||
+      (q.proyecto || '').toLowerCase().includes(term)
     );
   });
 
   const filteredOrders = serviceOrders.filter((o) => {
     const term = orderSearch.toLowerCase();
     return (
-      o.numeroOrden.toLowerCase().includes(term) ||
-      o.clientNombre.toLowerCase().includes(term) ||
-      (o.proyecto && o.proyecto.toLowerCase().includes(term)) ||
-      (o.numeroCotizacion && o.numeroCotizacion.toLowerCase().includes(term))
+      (o.numeroOrden || '').toLowerCase().includes(term) ||
+      (o.clientNombre || '').toLowerCase().includes(term) ||
+      (o.proyecto || '').toLowerCase().includes(term) ||
+      (o.numeroCotizacion || '').toLowerCase().includes(term)
     );
   });
 
@@ -1034,10 +1074,10 @@ export const ClientsServicesModule = () => {
   const filteredReports = flatReportsRegistry.filter((r) => {
     const term = reportSearch.toLowerCase();
     return (
-      r.numeroInforme.toLowerCase().includes(term) ||
-      r.numeroOrden.toLowerCase().includes(term) ||
-      r.clientNombre.toLowerCase().includes(term) ||
-      r.proyecto.toLowerCase().includes(term)
+      (r.numeroInforme || '').toLowerCase().includes(term) ||
+      (r.numeroOrden || '').toLowerCase().includes(term) ||
+      (r.clientNombre || '').toLowerCase().includes(term) ||
+      (r.proyecto || '').toLowerCase().includes(term)
     );
   });
 
@@ -1886,7 +1926,6 @@ export const ClientsServicesModule = () => {
         'Proyecto': q.proyecto,
         'Cotizado Por': q.cotizadoPor || 'LSMCH UTP',
         'Subtotal ($)': (parseFloat(q.subtotal) || 0).toFixed(2),
-        'ITBMS ($)': (parseFloat(q.itbmsMonto) || 0).toFixed(2),
         'Total ($)': (parseFloat(q.total || q.montoTotal) || 0).toFixed(2),
         'Estado': q.status || 'Pendiente'
       }));
@@ -1977,12 +2016,19 @@ export const ClientsServicesModule = () => {
   const handleOpenServiceModal = (service = null) => {
     if (service) {
       setEditingService(service);
+      const normOpts = getServiceNormOptions(service);
+      const tiers = Array.isArray(service.preciosEscala) ? service.preciosEscala : [];
+      const tier2 = tiers.find((t) => t.min === 2);
+      const tier5 = tiers.find((t) => t.min >= 5);
       setServiceFormData({
         codigoEnsayo: service.codigoEnsayo || '',
         nombre: service.nombre || '',
         area: service.area || 'Suelos',
-        norma: service.norma || '',
-        precioUnitario: service.precioUnitario || 50.0,
+        norma: normOpts[0] || service.norma || '',
+        normaEquivalente: normOpts[1] || '',
+        precioUnitario: service.precioUnitario ?? 50.0,
+        precio2a4: tier2 ? tier2.precio : '',
+        precio5oMas: tier5 ? tier5.precio : '',
         tiempoEntregaDias: service.tiempoEntregaDias || 3,
         muestraRequerida: service.muestraRequerida || '',
         descripcion: service.descripcion || '',
@@ -1993,8 +2039,11 @@ export const ClientsServicesModule = () => {
         codigoEnsayo: String(servicesCatalog.length + 1).padStart(4, '0'),
         nombre: '',
         area: 'Suelos',
-        norma: 'ASTM D422 / AASHTO T88',
+        norma: '',
+        normaEquivalente: '',
         precioUnitario: 50.0,
+        precio2a4: '',
+        precio5oMas: '',
         tiempoEntregaDias: 3,
         muestraRequerida: '',
         descripcion: '',
@@ -2008,59 +2057,153 @@ export const ClientsServicesModule = () => {
       alert('Por favor ingrese el Nombre del Ensayo / Servicio.');
       return;
     }
-    if (editingService) {
-      updateService(editingService.id, {
-        ...serviceFormData,
-        precioUnitario: parseFloat(serviceFormData.precioUnitario) || 0,
-        tiempoEntregaDias: parseInt(serviceFormData.tiempoEntregaDias, 10) || 1,
-      });
+    const basePrice = parseFloat(serviceFormData.precioUnitario) || 0;
+    const p2a4 = serviceFormData.precio2a4 !== '' && serviceFormData.precio2a4 !== null && serviceFormData.precio2a4 !== undefined
+      ? parseFloat(serviceFormData.precio2a4)
+      : NaN;
+    const p5Mas = serviceFormData.precio5oMas !== '' && serviceFormData.precio5oMas !== null && serviceFormData.precio5oMas !== undefined
+      ? parseFloat(serviceFormData.precio5oMas)
+      : NaN;
+
+    const normas = [
+      (serviceFormData.norma || '').trim(),
+      (serviceFormData.normaEquivalente || '').trim(),
+    ].filter(Boolean);
+    const finalNormas = normas.length > 0 ? normas : ['No normada'];
+
+    const preciosEscala = [];
+    if (!Number.isNaN(p2a4) && !Number.isNaN(p5Mas)) {
+      preciosEscala.push(
+        { min: 1, max: 1, precio: basePrice, etiqueta: '1 ensayo' },
+        { min: 2, max: 4, precio: p2a4, etiqueta: '2 a 4 ensayos' },
+        { min: 5, max: null, precio: p5Mas, etiqueta: '5 o más ensayos' }
+      );
+    } else if (!Number.isNaN(p2a4)) {
+      preciosEscala.push(
+        { min: 1, max: 1, precio: basePrice, etiqueta: '1 ensayo' },
+        { min: 2, max: null, precio: p2a4, etiqueta: '2 o más ensayos' }
+      );
+    } else if (!Number.isNaN(p5Mas)) {
+      preciosEscala.push(
+        { min: 1, max: 4, precio: basePrice, etiqueta: '1 a 4 ensayos' },
+        { min: 5, max: null, precio: p5Mas, etiqueta: '5 o más ensayos' }
+      );
     } else {
-      addService({
-        ...serviceFormData,
-        precioUnitario: parseFloat(serviceFormData.precioUnitario) || 0,
-        tiempoEntregaDias: parseInt(serviceFormData.tiempoEntregaDias, 10) || 1,
-      });
+      preciosEscala.push({ min: 1, max: null, precio: basePrice, etiqueta: 'Tarifa única' });
+    }
+
+    const payload = {
+      codigoEnsayo: serviceFormData.codigoEnsayo,
+      nombre: serviceFormData.nombre,
+      area: serviceFormData.area,
+      norma: finalNormas.join(' / '),
+      normas: finalNormas,
+      precioUnitario: basePrice,
+      preciosEscala,
+      tiempoEntregaDias: parseInt(serviceFormData.tiempoEntregaDias, 10) || 1,
+      muestraRequerida: serviceFormData.muestraRequerida || '',
+      descripcion: serviceFormData.descripcion || '',
+    };
+
+    if (editingService) {
+      updateService(editingService.id, payload);
+    } else {
+      addService(payload);
     }
     setShowServiceModal(false);
   };
 
   // --- MANEJADORES COTIZACIONES ---
+  const handleSelectServiceToAdd = (serviceId) => {
+    setSelectedServiceToAdd(serviceId);
+    const srv = servicesCatalog.find((s) => s.id === serviceId);
+    if (srv) {
+      const normOpts = getServiceNormOptions(srv);
+      setSelectedNormToAdd(normOpts[0] || srv.norma || 'No normada');
+    } else {
+      setSelectedNormToAdd('');
+    }
+  };
+
   const handleAddItemToQuote = () => {
     if (!selectedServiceToAdd) return;
     const srv = servicesCatalog.find((s) => s.id === selectedServiceToAdd);
     if (!srv) return;
 
-    const qty = parseInt(itemQuantityInput, 10) || 1;
-    const unitPrice = parseFloat(srv.precioUnitario) || 0;
-    const subtotal = qty * unitPrice;
+    const qty = Math.max(1, parseInt(itemQuantityInput, 10) || 1);
+    const normOpts = getServiceNormOptions(srv);
+    const chosenNorm = selectedNormToAdd || normOpts[0] || srv.norma || 'No normada';
 
-    const existingIdx = newQuoteData.items.findIndex((it) => it.serviceId === srv.id);
+    const existingIdx = newQuoteData.items.findIndex(
+      (it) => it.serviceId === srv.id && (it.norma || '') === chosenNorm
+    );
     if (existingIdx !== -1) {
       const updatedItems = [...newQuoteData.items];
       const newQty = updatedItems[existingIdx].cantidad + qty;
+      const { unitPrice, tierLabel } = resolveServicePricing(srv, newQty);
       updatedItems[existingIdx] = {
         ...updatedItems[existingIdx],
         cantidad: newQty,
+        precioUnitario: unitPrice,
+        etiquetaTarifa: tierLabel,
         subtotal: newQty * unitPrice,
       };
       setNewQuoteData({ ...newQuoteData, items: updatedItems });
     } else {
+      const { unitPrice, tierLabel } = resolveServicePricing(srv, qty);
       const newItem = {
         serviceId: srv.id,
         codigoEnsayo: formatServiceCode(srv.codigoEnsayo),
         nombre: srv.nombre,
         descripcion: srv.nombre,
-        norma: srv.norma || 'ASTM / AASHTO',
-        muestra: srv.muestraRequerida || 'Suelo',
+        norma: chosenNorm,
+        normasDisponibles: normOpts,
+        preciosEscala: srv.preciosEscala || null,
+        etiquetaTarifa: tierLabel,
+        muestra: srv.muestraRequerida || srv.area || 'Suelo',
         cantidad: qty,
         precioUnitario: unitPrice,
-        subtotal,
+        subtotal: qty * unitPrice,
       };
       setNewQuoteData({ ...newQuoteData, items: [...newQuoteData.items, newItem] });
     }
 
     setSelectedServiceToAdd('');
+    setSelectedNormToAdd('');
     setItemQuantityInput(1);
+  };
+
+  const handleUpdateQuoteItemQuantity = (idx, rawQty) => {
+    const newQty = Math.max(1, parseInt(rawQty, 10) || 1);
+    const updatedItems = newQuoteData.items.map((it, i) => {
+      if (i !== idx) return it;
+      const catalogSrv = servicesCatalog.find((s) => s.id === it.serviceId);
+      const pricingSource = catalogSrv || (it.preciosEscala ? it : null);
+      if (pricingSource) {
+        const { unitPrice, tierLabel } = resolveServicePricing(pricingSource, newQty);
+        return {
+          ...it,
+          cantidad: newQty,
+          precioUnitario: unitPrice,
+          etiquetaTarifa: tierLabel,
+          subtotal: newQty * unitPrice,
+        };
+      }
+      const unitPrice = parseFloat(it.precioUnitario) || 0;
+      return {
+        ...it,
+        cantidad: newQty,
+        subtotal: newQty * unitPrice,
+      };
+    });
+    setNewQuoteData({ ...newQuoteData, items: updatedItems });
+  };
+
+  const handleUpdateQuoteItemNorm = (idx, newNorm) => {
+    const updatedItems = newQuoteData.items.map((it, i) =>
+      i === idx ? { ...it, norma: newNorm } : it
+    );
+    setNewQuoteData({ ...newQuoteData, items: updatedItems });
   };
 
   const handleRemoveQuoteItem = (idx) => {
@@ -2068,12 +2211,12 @@ export const ClientsServicesModule = () => {
     setNewQuoteData({ ...newQuoteData, items: updated });
   };
 
-  const calculateQuoteTotals = (items, itbmsAplica, movilizacionMonto = 0, viaticosMonto = 0) => {
+  const calculateQuoteTotals = (items, _itbmsAplica = false, movilizacionMonto = 0, viaticosMonto = 0) => {
     const subtotal = items.reduce((acc, it) => acc + (parseFloat(it.subtotal) || 0), 0);
     const mov = parseFloat(movilizacionMonto) || 0;
     const viat = parseFloat(viaticosMonto) || 0;
-    const itbmsMonto = itbmsAplica ? subtotal * 0.07 : 0;
-    const total = subtotal + mov + viat + itbmsMonto;
+    const itbmsMonto = 0;
+    const total = subtotal + mov + viat;
     return { subtotal, movilizacionMonto: mov, viaticosMonto: viat, itbmsMonto, total };
   };
 
@@ -2138,8 +2281,8 @@ export const ClientsServicesModule = () => {
       tiempoEntregaInforme: newQuoteData.tiempoEntregaInforme || '5 a 7 días hábiles',
       items: newQuoteData.items,
       subtotal,
-      itbmsAplica: newQuoteData.itbmsAplica,
-      itbmsMonto,
+      itbmsAplica: false,
+      itbmsMonto: 0,
       total,
       observaciones: newQuoteData.observaciones,
     };
@@ -2298,18 +2441,6 @@ export const ClientsServicesModule = () => {
 
               {currentRole.canEdit && (
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button
-                    onClick={() => {
-                      if (confirm('¿Desea restablecer y recuperar toda la base de datos de clientes y catálogo de ensayos oficiales?')) {
-                        resetToSeedData();
-                      }
-                    }}
-                    className="btn btn-secondary"
-                    style={{ fontSize: '0.85rem' }}
-                    title="Restablecer base de datos inicial del LSMCH UTP"
-                  >
-                    <RotateCcw size={16} /> Restablecer Datos Iniciales
-                  </button>
                   <button onClick={() => setShowImportClientsModal(true)} className="btn btn-secondary" style={{ color: 'var(--accent)' }}>
                     <Upload size={16} /> Importar Lote (CSV / Excel)
                   </button>
@@ -2562,13 +2693,12 @@ export const ClientsServicesModule = () => {
                     setAreaFilter(e.target.value);
                     setCatalogCurrentPage(1);
                   }}
-                  style={{ width: '160px', fontSize: '0.85rem' }}
+                  style={{ width: '190px', fontSize: '0.85rem' }}
                 >
                   <option value="ALL">Todas las Áreas</option>
-                  <option value="Suelos">Suelos</option>
-                  <option value="Agregados">Agregados</option>
-                  <option value="Concreto">Concreto</option>
-                  <option value="Asfalto">Asfalto</option>
+                  {availableCatalogAreas.map((areaOpt) => (
+                    <option key={areaOpt} value={areaOpt}>{areaOpt}</option>
+                  ))}
                 </select>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem' }}>
                   <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>Mostrar:</span>
@@ -2592,18 +2722,6 @@ export const ClientsServicesModule = () => {
 
               {currentRole.canEdit && (
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button
-                    onClick={() => {
-                      if (confirm('¿Desea restablecer y recuperar todos los ensayos del catálogo oficial?')) {
-                        resetToSeedData();
-                      }
-                    }}
-                    className="btn btn-secondary"
-                    style={{ fontSize: '0.85rem' }}
-                    title="Restablecer catálogo oficial de ensayos UTP"
-                  >
-                    <RotateCcw size={16} /> Restablecer Catálogo Inicial
-                  </button>
                   <button
                     onClick={() => setShowImportServicesModal(true)}
                     className="btn btn-secondary"
@@ -2674,8 +2792,8 @@ export const ClientsServicesModule = () => {
                     <th>Código Ensayo</th>
                     <th>Nombre del Ensayo / Servicio</th>
                     <th>Área</th>
-                    <th>Norma Aplicable</th>
-                    <th>Precio Unitario ($)</th>
+                    <th>Norma(s) Aplicable(s)</th>
+                    <th>Tarifas por Cantidad (B/.)</th>
                     <th>Acciones</th>
                   </tr>
                 </thead>
@@ -2714,9 +2832,54 @@ export const ClientsServicesModule = () => {
                           <td>
                             <span className="badge badge-vigente" style={{ fontSize: '0.72rem' }}>{service.area}</span>
                           </td>
-                          <td style={{ fontWeight: 600, fontSize: '0.82rem' }}>{service.norma}</td>
-                          <td style={{ fontWeight: 800, color: 'var(--primary)', fontSize: '1rem', fontFamily: 'monospace' }}>
-                            ${(parseFloat(service.precioUnitario) || 0).toFixed(2)}
+                          <td>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
+                              {getServiceNormOptions(service).map((n, nIdx) => {
+                                const isAashto = /^AASHTO/i.test(n);
+                                return (
+                                  <span
+                                    key={nIdx}
+                                    style={{
+                                      fontSize: '0.73rem',
+                                      fontWeight: 600,
+                                      padding: '0.18rem 0.45rem',
+                                      borderRadius: '6px',
+                                      background: isAashto ? 'rgba(139, 92, 246, 0.12)' : 'rgba(2, 132, 199, 0.12)',
+                                      color: isAashto ? '#6d28d9' : '#0369a1',
+                                      border: `1px solid ${isAashto ? 'rgba(139, 92, 246, 0.25)' : 'rgba(2, 132, 199, 0.25)'}`,
+                                    }}
+                                  >
+                                    {n}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 800, color: 'var(--primary)', fontSize: '0.98rem', fontFamily: 'monospace' }}>
+                              B/.{(parseFloat(service.precioUnitario) || 0).toFixed(2)}
+                            </div>
+                            {Array.isArray(service.preciosEscala) && service.preciosEscala.length > 1 && (
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginTop: '0.25rem' }}>
+                                {service.preciosEscala.slice(1).map((t, tIdx) => (
+                                  <span
+                                    key={tIdx}
+                                    style={{
+                                      fontSize: '0.68rem',
+                                      fontFamily: 'monospace',
+                                      fontWeight: 600,
+                                      padding: '0.1rem 0.38rem',
+                                      borderRadius: '4px',
+                                      background: 'rgba(16, 185, 129, 0.12)',
+                                      color: '#047857',
+                                      border: '1px solid rgba(16, 185, 129, 0.25)',
+                                    }}
+                                  >
+                                    {t.max ? `${t.min}–${t.max}` : `${t.min}+`}: B/.{parseFloat(t.precio).toFixed(2)}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                           </td>
                           <td>
                             <div style={{ display: 'flex', gap: '0.4rem' }}>
@@ -5083,7 +5246,6 @@ export const ClientsServicesModule = () => {
                         <th>Proyecto</th>
                         <th>Cotizado Por</th>
                         <th style={{ textAlign: 'right' }}>Subtotal</th>
-                        <th style={{ textAlign: 'right' }}>ITBMS</th>
                         <th style={{ textAlign: 'right' }}>Total</th>
                         <th style={{ textAlign: 'center' }}>Estado</th>
                       </tr>
@@ -5091,7 +5253,7 @@ export const ClientsServicesModule = () => {
                     <tbody>
                       {filteredAnalyticsQuotations.length === 0 ? (
                         <tr>
-                          <td colSpan="9" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-secondary)' }}>
+                          <td colSpan="8" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-secondary)' }}>
                             No hay cotizaciones que coincidan con los filtros aplicados.
                           </td>
                         </tr>
@@ -5122,9 +5284,6 @@ export const ClientsServicesModule = () => {
                               <td style={{ fontSize: '0.82rem' }}>{q.cotizadoPor || 'LSMCH UTP'}</td>
                               <td style={{ textAlign: 'right', fontFamily: 'monospace' }}>
                                 ${(parseFloat(q.subtotal) || 0).toFixed(2)}
-                              </td>
-                              <td style={{ textAlign: 'right', fontFamily: 'monospace', color: 'var(--text-secondary)' }}>
-                                ${(parseFloat(q.itbmsMonto) || 0).toFixed(2)}
                               </td>
                               <td style={{ textAlign: 'right', fontFamily: 'monospace', fontWeight: 800, color: 'var(--text-primary)' }}>
                                 ${(parseFloat(q.total || q.montoTotal) || 0).toFixed(2)}
@@ -5317,42 +5476,33 @@ export const ClientsServicesModule = () => {
             {/* DOCUMENTO IMPRESO OFICIAL UTP / LSMCH */}
             <div className="printable-report" style={{ background: '#ffffff', color: '#000000', padding: '1.5rem', fontFamily: 'Arial, sans-serif' }}>
               {/* ENCABEZADO FORMATO OFICIAL LSMCH */}
-              <table style={{ width: '100%', borderCollapse: 'collapse', border: '1.5px solid #000', marginBottom: '0.75rem' }}>
-                <tbody>
-                  <tr>
-                    <td style={{ width: '22%', border: '1px solid #000', padding: '0.4rem', textAlign: 'center', verticalAlign: 'middle' }}>
-                      <img src={LAB_INFO.logoUrl} alt="Logo UTP" style={{ maxHeight: '55px', maxWidth: '100%' }} />
-                      <div style={{ fontWeight: 'bold', fontSize: '0.68rem', marginTop: '0.2rem' }}>UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</div>
-                      <div style={{ fontSize: '0.62rem' }}>CENTRO EXPERIMENTAL DE INGENIERÍA</div>
-                    </td>
-                    <td style={{ width: '56%', border: '1px solid #000', padding: '0.4rem', textAlign: 'center', verticalAlign: 'middle' }}>
-                      <div style={{ fontWeight: 'bold', fontSize: '0.85rem' }}>LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ</div>
-                      <div style={{ fontWeight: 'bold', fontSize: '0.95rem', color: '#1e3a8a', margin: '0.2rem 0' }}>
-                        {analyticsReportType === 'financial' && 'INFORME FINANCIERO Y DE FACTURACIÓN'}
-                        {analyticsReportType === 'tests' && 'INFORME DE VOLUMEN Y CANTIDAD DE ENSAYOS'}
-                        {analyticsReportType === 'quotations' && 'INFORME EJECUTIVO DE COTIZACIONES'}
-                        {analyticsReportType === 'orders' && 'INFORME DE CONTROL DE ÓRDENES DE TRABAJO'}
-                      </div>
-                      <div style={{ fontSize: '0.75rem', fontWeight: 'bold' }}>
-                        PERÍODO:{' '}
-                        {analyticsDateRange === 'ALL' && 'HISTÓRICO COMPLETO'}
-                        {analyticsDateRange === 'THIS_YEAR' && 'AÑO FISCAL 2026'}
-                        {analyticsDateRange === 'LAST_YEAR' && 'AÑO FISCAL 2025'}
-                        {analyticsDateRange === 'THIS_MONTH' && 'MES EN CURSO'}
-                        {analyticsDateRange === 'THIS_QUARTER' && 'TRIMESTRE EN CURSO'}
-                        {analyticsDateRange === 'CUSTOM' && `${analyticsStartDate || 'Inicio'} al ${analyticsEndDate || 'Fin'}`}
-                      </div>
-                    </td>
-                    <td style={{ width: '22%', border: '1px solid #000', padding: '0.4rem', textAlign: 'center', verticalAlign: 'middle' }}>
-                      <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#dc2626' }}>LSMCH</div>
-                      <div style={{ fontSize: '0.65rem', fontWeight: 'bold' }}>SISTEMA DE GESTIÓN ISO/IEC 17025</div>
-                      <div style={{ fontSize: '0.7rem', fontWeight: 'bold', marginTop: '0.2rem', color: '#4b5563' }}>
-                        Fecha: {new Date().toLocaleDateString('es-PA')}
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <OfficialPrintHeader
+                code="DG-LSMCH-INF"
+                category="DOCUMENTOS DE GESTIÓN"
+                revision={`PERÍODO: ${
+                  analyticsDateRange === 'ALL'
+                    ? 'HISTÓRICO COMPLETO'
+                    : analyticsDateRange === 'THIS_YEAR'
+                    ? 'AÑO FISCAL 2026'
+                    : analyticsDateRange === 'LAST_YEAR'
+                    ? 'AÑO FISCAL 2025'
+                    : analyticsDateRange === 'THIS_MONTH'
+                    ? 'MES EN CURSO'
+                    : analyticsDateRange === 'THIS_QUARTER'
+                    ? 'TRIMESTRE EN CURSO'
+                    : `${analyticsStartDate || 'Inicio'} al ${analyticsEndDate || 'Fin'}`
+                }`}
+                title={
+                  analyticsReportType === 'financial'
+                    ? 'INFORME FINANCIERO Y DE FACTURACIÓN'
+                    : analyticsReportType === 'tests'
+                    ? 'INFORME DE VOLUMEN Y CANTIDAD DE ENSAYOS'
+                    : analyticsReportType === 'quotations'
+                    ? 'INFORME EJECUTIVO DE COTIZACIONES'
+                    : 'INFORME DE CONTROL DE ÓRDENES DE TRABAJO'
+                }
+                marginBottom="0.75rem"
+              />
 
               {/* RESUMEN DE INDICADORES CLAVE */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem', marginBottom: '1rem', border: '1px solid #000', padding: '0.5rem', background: '#f9fafb' }}>
@@ -5528,7 +5678,6 @@ export const ClientsServicesModule = () => {
                         <th style={{ border: '1px solid #000', padding: '0.3rem', textAlign: 'left' }}>Cliente</th>
                         <th style={{ border: '1px solid #000', padding: '0.3rem', textAlign: 'left' }}>Proyecto</th>
                         <th style={{ border: '1px solid #000', padding: '0.3rem', textAlign: 'right' }}>Subtotal ($)</th>
-                        <th style={{ border: '1px solid #000', padding: '0.3rem', textAlign: 'right' }}>ITBMS ($)</th>
                         <th style={{ border: '1px solid #000', padding: '0.3rem', textAlign: 'right' }}>Total ($)</th>
                         <th style={{ border: '1px solid #000', padding: '0.3rem', textAlign: 'center' }}>Estado</th>
                       </tr>
@@ -5541,7 +5690,6 @@ export const ClientsServicesModule = () => {
                           <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{q.clientNombre}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{q.proyecto}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${(parseFloat(q.subtotal) || 0).toFixed(2)}</td>
-                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${(parseFloat(q.itbmsMonto) || 0).toFixed(2)}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right', fontWeight: 'bold' }}>${(parseFloat(q.total || q.montoTotal) || 0).toFixed(2)}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{q.status || 'Pendiente'}</td>
                         </tr>
@@ -5796,7 +5944,7 @@ export const ClientsServicesModule = () => {
                     viaticosMonto: 0,
                     cotizadoPor: 'Licdo. Ricardo Montero',
                     validezDias: 30,
-                    itbmsAplica: clientToSet.tipoCliente !== 'Gubernamental',
+                    itbmsAplica: false,
                     observaciones: 'El área donde se realizaran los estudios debe estar libre de escombros y limpio de malezas.',
                     items: [],
                   });
@@ -5974,10 +6122,9 @@ export const ClientsServicesModule = () => {
                   value={serviceFormData.area}
                   onChange={(e) => setServiceFormData({ ...serviceFormData, area: e.target.value })}
                 >
-                  <option value="Suelos">Suelos</option>
-                  <option value="Agregados">Agregados</option>
-                  <option value="Concreto">Concreto</option>
-                  <option value="Asfalto">Asfalto</option>
+                  {availableCatalogAreas.map((areaOpt) => (
+                    <option key={areaOpt} value={areaOpt}>{areaOpt}</option>
+                  ))}
                 </select>
               </div>
 
@@ -5993,26 +6140,61 @@ export const ClientsServicesModule = () => {
               </div>
 
               <div>
-                <label className="form-label">Norma Aplicable *</label>
+                <label className="form-label">Norma Principal (ASTM / COPANIT / ETG) *</label>
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Ej: ASTM D422 / AASHTO T88"
+                  placeholder="Ej: ASTM D698"
                   value={serviceFormData.norma}
                   onChange={(e) => setServiceFormData({ ...serviceFormData, norma: e.target.value })}
                 />
               </div>
 
               <div>
-                <label className="form-label">Precio Unitario ($) *</label>
+                <label className="form-label">Norma Equivalente (AASHTO — opcional)</label>
                 <input
-                  type="number"
-                  step="0.01"
+                  type="text"
                   className="form-input"
-                  placeholder="0.00"
-                  value={serviceFormData.precioUnitario}
-                  onChange={(e) => setServiceFormData({ ...serviceFormData, precioUnitario: e.target.value })}
+                  placeholder="Ej: AASHTO T99 (dejar vacío si solo tiene una)"
+                  value={serviceFormData.normaEquivalente || ''}
+                  onChange={(e) => setServiceFormData({ ...serviceFormData, normaEquivalente: e.target.value })}
                 />
+              </div>
+
+              <div style={{ gridColumn: 'span 2', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem', background: 'var(--bg-input)', padding: '0.75rem', borderRadius: '8px' }}>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.78rem' }}>Precio Base (1 ensayo) B/. *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    className="form-input"
+                    placeholder="100.00"
+                    value={serviceFormData.precioUnitario}
+                    onChange={(e) => setServiceFormData({ ...serviceFormData, precioUnitario: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.78rem' }}>Precio (2 a 4 ensayos) B/.</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    className="form-input"
+                    placeholder="Opcional"
+                    value={serviceFormData.precio2a4 ?? ''}
+                    onChange={(e) => setServiceFormData({ ...serviceFormData, precio2a4: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="form-label" style={{ fontSize: '0.78rem' }}>Precio (5 o más ensayos) B/.</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    className="form-input"
+                    placeholder="Opcional"
+                    value={serviceFormData.precio5oMas ?? ''}
+                    onChange={(e) => setServiceFormData({ ...serviceFormData, precio5oMas: e.target.value })}
+                  />
+                </div>
               </div>
 
               <div>
@@ -6200,7 +6382,7 @@ export const ClientsServicesModule = () => {
                               clientTelefono: c.telefono || c.celular || '#N/D',
                               clientDireccion: c.direccion || '#N/D',
                               ubicacion: c.direccion || newQuoteData.ubicacion,
-                              itbmsAplica: c.tipoCliente !== 'Gubernamental',
+                              itbmsAplica: false,
                             });
                             setClientSearchInput(c.nombreEmpresa);
                             setShowClientDropdown(false);
@@ -6296,25 +6478,79 @@ export const ClientsServicesModule = () => {
               </div>
 
               <div>
-                <label className="form-label">Cotizado Por (Personal Autorizado)</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  placeholder="Ej: Licdo. Ricardo Montero"
-                  value={newQuoteData.cotizadoPor}
-                  onChange={(e) => setNewQuoteData({ ...newQuoteData, cotizadoPor: e.target.value })}
-                />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                  <label className="form-label" style={{ margin: 0 }}>Cotizado Por (Personal Autorizado)</label>
+                  <button
+                    type="button"
+                    onClick={() => setShowManageQuotersModal(true)}
+                    style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                    title="Crear o administrar cotizadores autorizados"
+                  >
+                    + Gestionar
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: '0.4rem' }}>
+                  <select
+                    className="form-select"
+                    style={{ flex: 1 }}
+                    value={newQuoteData.cotizadoPor || ''}
+                    onChange={(e) => setNewQuoteData({ ...newQuoteData, cotizadoPor: e.target.value })}
+                  >
+                    {quotersList.map((qName) => (
+                      <option key={qName} value={qName}>{qName}</option>
+                    ))}
+                    {newQuoteData.cotizadoPor && !quotersList.includes(newQuoteData.cotizadoPor) && (
+                      <option value={newQuoteData.cotizadoPor}>{newQuoteData.cotizadoPor}</option>
+                    )}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setShowManageQuotersModal(true)}
+                    className="btn btn-secondary"
+                    style={{ padding: '0.45rem 0.65rem' }}
+                    title="Agregar nuevo cotizador"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
               </div>
 
               <div>
-                <label className="form-label">Tiempo de Entrega del Informe (Observaciones)</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  placeholder="Ej: 5 a 7 días hábiles"
-                  value={newQuoteData.tiempoEntregaInforme}
-                  onChange={(e) => setNewQuoteData({ ...newQuoteData, tiempoEntregaInforme: e.target.value })}
-                />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                  <label className="form-label" style={{ margin: 0 }}>Tiempo de Entrega del Informe (Observaciones)</label>
+                  <button
+                    type="button"
+                    onClick={() => setShowManageDeliveryTimesModal(true)}
+                    style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                    title="Crear o administrar períodos de entrega"
+                  >
+                    + Gestionar
+                  </button>
+                </div>
+                <div style={{ display: 'flex', gap: '0.4rem' }}>
+                  <select
+                    className="form-select"
+                    style={{ flex: 1 }}
+                    value={newQuoteData.tiempoEntregaInforme || ''}
+                    onChange={(e) => setNewQuoteData({ ...newQuoteData, tiempoEntregaInforme: e.target.value })}
+                  >
+                    {deliveryTimesList.map((period) => (
+                      <option key={period} value={period}>{period}</option>
+                    ))}
+                    {newQuoteData.tiempoEntregaInforme && !deliveryTimesList.includes(newQuoteData.tiempoEntregaInforme) && (
+                      <option value={newQuoteData.tiempoEntregaInforme}>{newQuoteData.tiempoEntregaInforme}</option>
+                    )}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setShowManageDeliveryTimesModal(true)}
+                    className="btn btn-secondary"
+                    style={{ padding: '0.45rem 0.65rem' }}
+                    title="Agregar nuevo período de entrega"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
               </div>
 
               <div>
@@ -6325,18 +6561,6 @@ export const ClientsServicesModule = () => {
                   value={newQuoteData.validezDias}
                   onChange={(e) => setNewQuoteData({ ...newQuoteData, validezDias: e.target.value })}
                 />
-              </div>
-
-              <div>
-                <label className="form-label">Aplicar ITBMS (7%)</label>
-                <select
-                  className="form-select"
-                  value={newQuoteData.itbmsAplica ? 'SI' : 'NO'}
-                  onChange={(e) => setNewQuoteData({ ...newQuoteData, itbmsAplica: e.target.value === 'SI' })}
-                >
-                  <option value="NO">NO (Exonerado / Entidad Pública / Servicios Exentos)</option>
-                  <option value="SI">SI (Aplica ITBMS 7%)</option>
-                </select>
               </div>
             </div>
 
@@ -6367,34 +6591,106 @@ export const ClientsServicesModule = () => {
               </div>
 
               {!customItemMode ? (
-                <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                  <select
-                    className="form-select"
-                    style={{ flex: 1 }}
-                    value={selectedServiceToAdd}
-                    onChange={(e) => setSelectedServiceToAdd(e.target.value)}
-                  >
-                    <option value="">-- Buscar Ensayo del Catálogo --</option>
-                    {servicesCatalog.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        [{s.codigoEnsayo}] {s.nombre} — ${parseFloat(s.precioUnitario).toFixed(2)} ({s.norma})
-                      </option>
-                    ))}
-                  </select>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+                    <select
+                      className="form-select"
+                      style={{ flex: 1 }}
+                      value={selectedServiceToAdd}
+                      onChange={(e) => handleSelectServiceToAdd(e.target.value)}
+                    >
+                      <option value="">-- Buscar Ensayo del Catálogo ({servicesCatalog.length}) --</option>
+                      {servicesCatalog.map((s) => {
+                        const hasScale = Array.isArray(s.preciosEscala) && s.preciosEscala.length > 1;
+                        return (
+                          <option key={s.id} value={s.id}>
+                            [{s.codigoEnsayo}] {s.nombre} — B/.{(parseFloat(s.precioUnitario) || 0).toFixed(2)}{hasScale ? ' (escala)' : ''} ({s.norma})
+                          </option>
+                        );
+                      })}
+                    </select>
 
-                  <input
-                    type="number"
-                    min="1"
-                    className="form-input"
-                    style={{ width: '80px', textAlign: 'center' }}
-                    placeholder="Cant."
-                    value={itemQuantityInput}
-                    onChange={(e) => setItemQuantityInput(e.target.value)}
-                  />
+                    <input
+                      type="number"
+                      min="1"
+                      className="form-input"
+                      style={{ width: '80px', textAlign: 'center' }}
+                      placeholder="Cant."
+                      value={itemQuantityInput}
+                      onChange={(e) => setItemQuantityInput(e.target.value)}
+                    />
 
-                  <button onClick={handleAddItemToQuote} className="btn btn-primary" style={{ whiteSpace: 'nowrap' }}>
-                    <Plus size={16} /> Añadir
-                  </button>
+                    <button onClick={handleAddItemToQuote} className="btn btn-primary" style={{ whiteSpace: 'nowrap' }}>
+                      <Plus size={16} /> Añadir
+                    </button>
+                  </div>
+
+                  {selectedServiceToAdd && (() => {
+                    const srv = servicesCatalog.find((s) => s.id === selectedServiceToAdd);
+                    if (!srv) return null;
+                    const normOpts = getServiceNormOptions(srv);
+                    const qty = Math.max(1, parseInt(itemQuantityInput, 10) || 1);
+                    const { unitPrice, tierLabel, hasTiers } = resolveServicePricing(srv, qty);
+                    return (
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          gap: '0.75rem',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          background: 'var(--bg-surface)',
+                          border: '1px solid var(--border-color)',
+                          borderRadius: '8px',
+                          padding: '0.55rem 0.75rem',
+                          fontSize: '0.8rem',
+                        }}
+                      >
+                        {normOpts.length > 1 && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                            <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>Norma a cotizar:</span>
+                            <select
+                              className="form-select"
+                              style={{ width: 'auto', padding: '0.25rem 0.55rem', fontSize: '0.78rem' }}
+                              value={selectedNormToAdd}
+                              onChange={(e) => setSelectedNormToAdd(e.target.value)}
+                            >
+                              {normOpts.map((n) => (
+                                <option key={n} value={n}>{n}</option>
+                              ))}
+                              <option value={normOpts.join(' / ')}>Ambas ({normOpts.join(' / ')})</option>
+                            </select>
+                          </div>
+                        )}
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
+                          {hasTiers && srv.preciosEscala.map((t, tIdx) => {
+                            const isActive = qty >= (t.min || 1) && (t.max === null || t.max === undefined || qty <= t.max);
+                            return (
+                              <span
+                                key={tIdx}
+                                style={{
+                                  fontSize: '0.72rem',
+                                  fontFamily: 'monospace',
+                                  fontWeight: isActive ? 800 : 500,
+                                  padding: '0.15rem 0.45rem',
+                                  borderRadius: '5px',
+                                  background: isActive ? 'rgba(16, 185, 129, 0.18)' : 'var(--bg-input)',
+                                  color: isActive ? '#047857' : 'var(--text-secondary)',
+                                  border: `1px solid ${isActive ? '#10b981' : 'var(--border-color)'}`,
+                                }}
+                              >
+                                {t.etiqueta}: B/.{parseFloat(t.precio).toFixed(2)}
+                              </span>
+                            );
+                          })}
+                          <span style={{ fontWeight: 700, color: '#047857', fontFamily: 'monospace' }}>
+                            → Aplicado ({tierLabel}): B/.{unitPrice.toFixed(2)} × {qty} = B/.{(unitPrice * qty).toFixed(2)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '0.75rem', alignItems: 'end' }}>
@@ -6480,25 +6776,66 @@ export const ClientsServicesModule = () => {
                       </td>
                     </tr>
                   ) : (
-                    newQuoteData.items.map((it, idx) => (
-                      <tr key={idx}>
-                        <td style={{ fontWeight: 600, fontSize: '0.78rem' }}>{it.norma || 'No normada'}</td>
-                        <td style={{ fontSize: '0.78rem' }}>{it.muestra || 'Suelo'}</td>
-                        <td style={{ fontWeight: 600 }}>{it.descripcion || it.nombre}</td>
-                        <td style={{ textAlign: 'center', fontWeight: 700 }}>{it.cantidad}</td>
-                        <td style={{ fontFamily: 'monospace' }}>B/.{(parseFloat(it.precioUnitario) || 0).toFixed(2)}</td>
-                        <td style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{(parseFloat(it.subtotal) || 0).toFixed(2)}</td>
-                        <td>
-                          <button
-                            onClick={() => handleRemoveQuoteItem(idx)}
-                            className="btn btn-secondary"
-                            style={{ padding: '0.2rem 0.4rem', color: '#ef4444' }}
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))
+                    newQuoteData.items.map((it, idx) => {
+                      const matchedSrv = servicesCatalog.find((s) => s.id === it.serviceId);
+                      const normOptions =
+                        Array.isArray(it.normasDisponibles) && it.normasDisponibles.length > 1
+                          ? it.normasDisponibles
+                          : matchedSrv
+                            ? getServiceNormOptions(matchedSrv)
+                            : [];
+                      return (
+                        <tr key={idx}>
+                          <td style={{ fontWeight: 600, fontSize: '0.78rem' }}>
+                            {normOptions.length > 1 ? (
+                              <select
+                                className="form-select"
+                                style={{ padding: '0.2rem 0.35rem', fontSize: '0.75rem', minWidth: '140px' }}
+                                value={it.norma || normOptions[0]}
+                                onChange={(e) => handleUpdateQuoteItemNorm(idx, e.target.value)}
+                              >
+                                {normOptions.map((n) => (
+                                  <option key={n} value={n}>{n}</option>
+                                ))}
+                                <option value={normOptions.join(' / ')}>Ambas ({normOptions.join(' / ')})</option>
+                              </select>
+                            ) : (
+                              it.norma || 'No normada'
+                            )}
+                          </td>
+                          <td style={{ fontSize: '0.78rem' }}>{it.muestra || 'Suelo'}</td>
+                          <td style={{ fontWeight: 600 }}>{it.descripcion || it.nombre}</td>
+                          <td style={{ textAlign: 'center', fontWeight: 700 }}>
+                            <input
+                              type="number"
+                              min="1"
+                              className="form-input"
+                              style={{ width: '64px', textAlign: 'center', padding: '0.2rem 0.3rem', fontSize: '0.8rem', fontWeight: 700 }}
+                              value={it.cantidad}
+                              onChange={(e) => handleUpdateQuoteItemQuantity(idx, e.target.value)}
+                            />
+                          </td>
+                          <td style={{ fontFamily: 'monospace' }}>
+                            <div>B/.{(parseFloat(it.precioUnitario) || 0).toFixed(2)}</div>
+                            {it.etiquetaTarifa && it.etiquetaTarifa !== 'Tarifa única' && (
+                              <span style={{ fontSize: '0.67rem', color: '#047857', fontWeight: 700 }}>
+                                {it.etiquetaTarifa}
+                              </span>
+                            )}
+                          </td>
+                          <td style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{(parseFloat(it.subtotal) || 0).toFixed(2)}</td>
+                          <td>
+                            <button
+                              onClick={() => handleRemoveQuoteItem(idx)}
+                              className="btn btn-secondary"
+                              style={{ padding: '0.2rem 0.4rem', color: '#ef4444' }}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -6509,9 +6846,9 @@ export const ClientsServicesModule = () => {
               <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.25rem' }}>
                 <div style={{ width: '320px', background: 'var(--bg-surface)', padding: '0.85rem', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '0.88rem' }}>
                   {(() => {
-                    const { subtotal, movilizacionMonto, viaticosMonto, itbmsMonto, total } = calculateQuoteTotals(
+                    const { subtotal, movilizacionMonto, viaticosMonto, total } = calculateQuoteTotals(
                       newQuoteData.items,
-                      newQuoteData.itbmsAplica,
+                      false,
                       newQuoteData.movilizacionMonto,
                       newQuoteData.viaticosMonto
                     );
@@ -6533,12 +6870,6 @@ export const ClientsServicesModule = () => {
                             <span style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{viaticosMonto.toFixed(2)}</span>
                           </div>
                         )}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', color: newQuoteData.itbmsAplica ? 'var(--text-secondary)' : '#10b981' }}>
-                          <span>ITBMS (7%):</span>
-                          <span style={{ fontWeight: 700, fontFamily: 'monospace' }}>
-                            {newQuoteData.itbmsAplica ? `B/.${itbmsMonto.toFixed(2)}` : 'EXONERADO'}
-                          </span>
-                        </div>
                         <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '0.4rem', display: 'flex', justifyContent: 'space-between', fontSize: '1.1rem', color: '#10b981', fontWeight: 800 }}>
                           <span>TOTAL B/.:</span>
                           <span style={{ fontFamily: 'monospace' }}>B/.{total.toFixed(2)}</span>
@@ -6640,17 +6971,37 @@ export const ClientsServicesModule = () => {
                   <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
                     ⏱ Tiempo Entrega Informe (Punto 7):
                   </label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    style={{ fontSize: '0.8rem', padding: '0.3rem 0.5rem' }}
-                    value={selectedQuoteForPrint.tiempoEntregaInforme || '5 a 7 días hábiles'}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setSelectedQuoteForPrint({ ...selectedQuoteForPrint, tiempoEntregaInforme: val });
-                      updateQuotation(selectedQuoteForPrint.id, { tiempoEntregaInforme: val });
-                    }}
-                  />
+                  <div style={{ display: 'flex', gap: '0.35rem' }}>
+                    <select
+                      className="form-select"
+                      style={{ flex: 1, fontSize: '0.8rem', padding: '0.3rem 0.5rem' }}
+                      value={selectedQuoteForPrint.tiempoEntregaInforme || '5 a 7 días hábiles'}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSelectedQuoteForPrint({ ...selectedQuoteForPrint, tiempoEntregaInforme: val });
+                        updateQuotation(selectedQuoteForPrint.id, { tiempoEntregaInforme: val });
+                      }}
+                    >
+                      {deliveryTimesList.map((period) => (
+                        <option key={period} value={period}>{period}</option>
+                      ))}
+                      {selectedQuoteForPrint.tiempoEntregaInforme &&
+                        !deliveryTimesList.includes(selectedQuoteForPrint.tiempoEntregaInforme) && (
+                          <option value={selectedQuoteForPrint.tiempoEntregaInforme}>
+                            {selectedQuoteForPrint.tiempoEntregaInforme}
+                          </option>
+                        )}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setShowManageDeliveryTimesModal(true)}
+                      className="btn btn-secondary"
+                      style={{ padding: '0.25rem 0.45rem' }}
+                      title="Crear o gestionar períodos de entrega"
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
                 </div>
                 <div>
                   <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
@@ -6690,33 +7041,17 @@ export const ClientsServicesModule = () => {
             {/* FORMATO OFICIAL IMPRESO UTP RA-LSMCH-002 REVISIÓN 05 (AJUSTADO A 1 PÁGINA CARTA 8.5 x 11") */}
             <div className="print-page" style={{ color: '#000', fontFamily: 'Arial, sans-serif' }}>
               {/* ENCABEZADO UTP LSMCH */}
-              <table style={{ width: '100%', borderCollapse: 'collapse', border: '1.5px solid #000', marginBottom: '0.25rem' }}>
-                <tbody>
-                  <tr>
-                    <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.3rem', verticalAlign: 'middle' }}>
-                      <img src="/utp-logo.png" alt="UTP Seal Logo" style={{ maxHeight: '42px', maxWidth: '100%', objectFit: 'contain', marginBottom: '0.15rem' }} />
-                      <div style={{ fontSize: '0.66rem', fontWeight: 'bold', textTransform: 'uppercase', lineHeight: '1.1' }}>
-                        UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
-                      </div>
-                    </td>
-                    <td style={{ width: '56%', border: '1px solid #000', textAlign: 'center', padding: '0.3rem', verticalAlign: 'middle' }}>
-                      <div style={{ fontSize: '0.82rem', fontWeight: 'bold', textTransform: 'uppercase' }}>
-                        UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
-                      </div>
-                      <div style={{ fontSize: '0.7rem' }}>RUC. 8-NT-1-12515 DV: 59</div>
-                      <div style={{ fontSize: '0.72rem', fontWeight: 'bold' }}>CENTRO REGIONAL DE CHIRIQUÍ</div>
-                      <div style={{ fontSize: '0.78rem', fontWeight: 'bold' }}>LABORATORIO DE SUELOS Y MATERIALES</div>
-                      <div style={{ fontSize: '0.72rem', fontWeight: 'bold', marginTop: '0.05rem' }}>RA-LSMCH-002</div>
-                      <div style={{ fontSize: '0.68rem' }}>Revisión 05</div>
-                    </td>
-                    <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.3rem', verticalAlign: 'middle' }}>
-                      <div style={{ fontWeight: 'bold', fontSize: '1.15rem', color: '#b91c1c' }}>LSMCH</div>
-                      <div style={{ fontSize: '0.6rem', color: '#0369a1', fontWeight: 'bold' }}>Laboratorio de Suelos y Materiales</div>
-                      <div style={{ fontSize: '0.58rem', color: '#047857', fontWeight: 'bold' }}>Chiriquí</div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <OfficialPrintHeader
+                code="RA-LSMCH-002"
+                revision="Revisión 05"
+                customCenterLines={[
+                  { text: 'UNIVERSIDAD TECNOLÓGICA DE PANAMÁ', bold: true, fontSize: '14px' },
+                  { text: 'RUC. 8-NT-1-12515   DV: 59', bold: true, fontSize: '14px' },
+                  { text: 'CENTRO REGIONAL DE CHIRIQUÍ', bold: false, fontSize: '14px' },
+                  { text: 'LABORATORIO DE SUELOS Y MATERIALES', bold: false, fontSize: '14px' },
+                ]}
+                marginBottom="0.25rem"
+              />
 
               {/* LÍNEA DE COTIZACIÓN No. Y FECHA */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', margin: '0.25rem 0 0.4rem 0', fontFamily: 'Arial, sans-serif' }}>
@@ -6867,16 +7202,6 @@ export const ClientsServicesModule = () => {
                       {(Number(selectedQuoteForPrint.viaticosMonto) || 0).toFixed(2)}
                     </td>
                   </tr>
-                  {selectedQuoteForPrint.itbmsAplica && (
-                    <tr>
-                      <td colSpan="3" style={{ border: '1px solid #000', padding: '0.25rem 0.5rem', textAlign: 'right', fontWeight: 'bold', background: '#f8fafc' }}>
-                        ITBMS (7%):
-                      </td>
-                      <td style={{ border: '1px solid #000', padding: '0.25rem 0.5rem', textAlign: 'center', fontWeight: 'bold', width: '15%', background: '#f8fafc', fontFamily: 'monospace' }}>
-                        {(parseFloat(selectedQuoteForPrint.itbmsMonto) || 0).toFixed(2)}
-                      </td>
-                    </tr>
-                  )}
                   <tr style={{ background: '#f1f5f9' }}>
                     <td style={{ border: '1px solid #000', padding: '0.25rem 0.5rem', fontWeight: 'bold' }}>
                       Cotizado por:
@@ -6992,47 +7317,12 @@ export const ClientsServicesModule = () => {
             {/* FORMATO IMPRESO OFICIAL DE CONTROL DE COTIZACIONES (RA-LSMCH-001 REVISIÓN 03) */}
             <div className="print-page" style={{ color: '#000', fontFamily: 'Arial, sans-serif', padding: '0.25rem' }}>
               {/* ENCABEZADO OFICIAL RA-LSMCH-001 REVISIÓN 03 */}
-              <table style={{ width: '100%', borderCollapse: 'collapse', border: '1.5px solid #000', marginBottom: '0.5rem' }}>
-                <tbody>
-                  <tr>
-                    <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.35rem', verticalAlign: 'middle' }}>
-                      <img src="/utp-logo.png" alt="UTP Seal Logo" style={{ maxHeight: '42px', maxWidth: '100%', objectFit: 'contain', marginBottom: '0.15rem' }} />
-                      <div style={{ fontSize: '0.62rem', fontWeight: 'bold', textTransform: 'uppercase', lineHeight: '1.1' }}>
-                        UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
-                      </div>
-                    </td>
-                    <td style={{ width: '56%', border: '1px solid #000', textAlign: 'center', padding: '0.35rem', verticalAlign: 'middle' }}>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 'bold', textTransform: 'uppercase', lineHeight: '1.2' }}>
-                        LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-                      </div>
-                      <div style={{ fontSize: '0.78rem', fontWeight: 'bold', textTransform: 'uppercase', marginTop: '0.1rem' }}>
-                        REGISTROS ADMINISTRATIVOS
-                      </div>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '0.1rem' }}>
-                        RA-LSMCH-001
-                      </div>
-                      <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#334155' }}>
-                        Revisión 03
-                      </div>
-                    </td>
-                    <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.35rem', verticalAlign: 'middle' }}>
-                      <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#1e3a8a', letterSpacing: '0.5px' }}>LSMCH</div>
-                      <div style={{ fontSize: '0.58rem', color: '#0369a1', fontWeight: 'bold', lineHeight: '1.1' }}>
-                        Laboratorio de Suelos y Materiales
-                      </div>
-                      <div style={{ fontSize: '0.58rem', color: '#475569', fontWeight: 'bold' }}>Chiriquí</div>
-                      <div style={{ fontSize: '0.55rem', color: '#64748b', marginTop: '0.15rem', textTransform: 'uppercase', fontWeight: 'bold' }}>
-                        LABORATORIO DE SUELOS Y MATERIALES
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td colSpan="3" style={{ border: '1px solid #000', textAlign: 'center', padding: '0.4rem', background: '#f8fafc', fontWeight: 'bold', fontSize: '1rem', letterSpacing: '0.8px' }}>
-                      CONTROL DE COTIZACIONES
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <OfficialPrintHeader
+                code="RA-LSMCH-001"
+                revision="Revisión 03"
+                title="CONTROL DE COTIZACIONES"
+                marginBottom="0.5rem"
+              />
 
               {/* TABLA CONSECUTIVA DE COTIZACIONES */}
               <table style={{ width: '100%', borderCollapse: 'collapse', border: '1.5px solid #000', fontSize: '0.75rem', marginTop: '0.25rem' }}>
@@ -7200,6 +7490,200 @@ export const ClientsServicesModule = () => {
         </div>
       )}
 
+      {/* ================= MODAL: GESTIONAR COTIZADORES AUTORIZADOS ================= */}
+      {showManageQuotersModal && (
+        <div className="modal-overlay" style={{ zIndex: 1200 }}>
+          <div className="modal-content" style={{ maxWidth: '520px', width: '90%' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Users size={18} color="var(--primary)" />
+                Cotizadores (Personal Autorizado)
+              </h3>
+              <button onClick={() => setShowManageQuotersModal(false)} className="btn btn-secondary" style={{ padding: '0.2rem 0.5rem' }}>✕</button>
+            </div>
+
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 0, marginBottom: '1rem' }}>
+              Registre o administre el personal autorizado para emitir cotizaciones en el LSMCH.
+            </p>
+
+            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Ej: Ing. María Pérez / Licdo. Ricardo Montero"
+                value={newQuoterInput}
+                onChange={(e) => setNewQuoterInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && newQuoterInput.trim()) {
+                    const created = addQuoter(newQuoterInput);
+                    if (created && showQuoteModal) {
+                      setNewQuoteData((prev) => ({ ...prev, cotizadoPor: created }));
+                    }
+                    setNewQuoterInput('');
+                  }
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newQuoterInput.trim()) return;
+                  const created = addQuoter(newQuoterInput);
+                  if (created && showQuoteModal) {
+                    setNewQuoteData((prev) => ({ ...prev, cotizadoPor: created }));
+                  }
+                  setNewQuoterInput('');
+                }}
+                className="btn btn-primary"
+                style={{ whiteSpace: 'nowrap' }}
+              >
+                <Plus size={16} /> Añadir
+              </button>
+            </div>
+
+            <div style={{ maxHeight: '260px', overflowY: 'auto', border: '1px solid var(--border-color)', borderRadius: '6px' }}>
+              {quotersList.length === 0 ? (
+                <div style={{ padding: '1rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                  No hay cotizadores registrados.
+                </div>
+              ) : (
+                quotersList.map((quoter, index) => (
+                  <div
+                    key={quoter}
+                    style={{
+                      padding: '0.55rem 0.85rem',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      borderBottom: '1px solid var(--border-color)',
+                      background: index % 2 === 0 ? 'var(--bg-input)' : 'transparent',
+                    }}
+                  >
+                    <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-primary)' }}>{quoter}</span>
+                    <button
+                      type="button"
+                      onClick={() => deleteQuoter(quoter)}
+                      style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '0.2rem' }}
+                      title="Eliminar cotizador del listado"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div style={{ marginTop: '1.25rem', textAlign: 'right' }}>
+              <button type="button" onClick={() => setShowManageQuotersModal(false)} className="btn btn-primary">
+                Aceptar / Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= MODAL: GESTIONAR PERÍODOS / TIEMPOS DE ENTREGA ================= */}
+      {showManageDeliveryTimesModal && (
+        <div className="modal-overlay" style={{ zIndex: 1200 }}>
+          <div className="modal-content" style={{ maxWidth: '520px', width: '90%' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <FileText size={18} color="var(--primary)" />
+                Períodos / Tiempos de Entrega del Informe
+              </h3>
+              <button onClick={() => setShowManageDeliveryTimesModal(false)} className="btn btn-secondary" style={{ padding: '0.2rem 0.5rem' }}>✕</button>
+            </div>
+
+            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 0, marginBottom: '1rem' }}>
+              Cree o administre los plazos y períodos de entrega de informes disponibles al cotizar.
+            </p>
+
+            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Ej: 5 a 7 días hábiles / 15 días calendario"
+                value={newDeliveryTimeInput}
+                onChange={(e) => setNewDeliveryTimeInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && newDeliveryTimeInput.trim()) {
+                    const created = addDeliveryTime(newDeliveryTimeInput);
+                    if (created) {
+                      if (showQuoteModal) {
+                        setNewQuoteData((prev) => ({ ...prev, tiempoEntregaInforme: created }));
+                      }
+                      if (selectedQuoteForPrint) {
+                        setSelectedQuoteForPrint((prev) => ({ ...prev, tiempoEntregaInforme: created }));
+                        updateQuotation(selectedQuoteForPrint.id, { tiempoEntregaInforme: created });
+                      }
+                    }
+                    setNewDeliveryTimeInput('');
+                  }
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newDeliveryTimeInput.trim()) return;
+                  const created = addDeliveryTime(newDeliveryTimeInput);
+                  if (created) {
+                    if (showQuoteModal) {
+                      setNewQuoteData((prev) => ({ ...prev, tiempoEntregaInforme: created }));
+                    }
+                    if (selectedQuoteForPrint) {
+                      setSelectedQuoteForPrint((prev) => ({ ...prev, tiempoEntregaInforme: created }));
+                      updateQuotation(selectedQuoteForPrint.id, { tiempoEntregaInforme: created });
+                    }
+                  }
+                  setNewDeliveryTimeInput('');
+                }}
+                className="btn btn-primary"
+                style={{ whiteSpace: 'nowrap' }}
+              >
+                <Plus size={16} /> Añadir
+              </button>
+            </div>
+
+            <div style={{ maxHeight: '260px', overflowY: 'auto', border: '1px solid var(--border-color)', borderRadius: '6px' }}>
+              {deliveryTimesList.length === 0 ? (
+                <div style={{ padding: '1rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                  No hay períodos de entrega registrados.
+                </div>
+              ) : (
+                deliveryTimesList.map((period, index) => (
+                  <div
+                    key={period}
+                    style={{
+                      padding: '0.55rem 0.85rem',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      borderBottom: '1px solid var(--border-color)',
+                      background: index % 2 === 0 ? 'var(--bg-input)' : 'transparent',
+                    }}
+                  >
+                    <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-primary)' }}>{period}</span>
+                    <button
+                      type="button"
+                      onClick={() => deleteDeliveryTime(period)}
+                      style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '0.2rem' }}
+                      title="Eliminar período de entrega"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div style={{ marginTop: '1.25rem', textAlign: 'right' }}>
+              <button type="button" onClick={() => setShowManageDeliveryTimesModal(false)} className="btn btn-primary">
+                Aceptar / Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ================= MODAL / VISTA DE IMPRESIÓN DEL REGISTRO CONSECUTIVO (CONTROL DE ORDEN DE SERVICIO DEL LSMCH RA-LSMCH-004 REVISIÓN 03) ================= */}
       {showOrderControlPrintModal && (
         <div className="modal-overlay" style={{ zIndex: 1100 }}>
@@ -7230,47 +7714,12 @@ export const ClientsServicesModule = () => {
             {/* FORMATO IMPRESO OFICIAL DE CONTROL DE ÓRDENES DE SERVICIO (RA-LSMCH-004 REVISIÓN 03) */}
             <div className="print-page" style={{ color: '#000', fontFamily: 'Arial, sans-serif', padding: '0.25rem' }}>
               {/* ENCABEZADO OFICIAL RA-LSMCH-004 REVISIÓN 03 */}
-              <table style={{ width: '100%', borderCollapse: 'collapse', border: '1.5px solid #000', marginBottom: '0.5rem' }}>
-                <tbody>
-                  <tr>
-                    <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.35rem', verticalAlign: 'middle' }}>
-                      <img src="/utp-logo.png" alt="UTP Seal Logo" style={{ maxHeight: '42px', maxWidth: '100%', objectFit: 'contain', marginBottom: '0.15rem' }} />
-                      <div style={{ fontSize: '0.62rem', fontWeight: 'bold', textTransform: 'uppercase', lineHeight: '1.1' }}>
-                        UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
-                      </div>
-                    </td>
-                    <td style={{ width: '56%', border: '1px solid #000', textAlign: 'center', padding: '0.35rem', verticalAlign: 'middle' }}>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 'bold', textTransform: 'uppercase', lineHeight: '1.2' }}>
-                        LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-                      </div>
-                      <div style={{ fontSize: '0.78rem', fontWeight: 'bold', textTransform: 'uppercase', marginTop: '0.1rem' }}>
-                        REGISTROS ADMINISTRATIVOS
-                      </div>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '0.1rem' }}>
-                        RA-LSMCH-004
-                      </div>
-                      <div style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#334155' }}>
-                        Revisión 03
-                      </div>
-                    </td>
-                    <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.35rem', verticalAlign: 'middle' }}>
-                      <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#1e3a8a', letterSpacing: '0.5px' }}>LSMCH</div>
-                      <div style={{ fontSize: '0.58rem', color: '#0369a1', fontWeight: 'bold', lineHeight: '1.1' }}>
-                        Laboratorio de Suelos y Materiales
-                      </div>
-                      <div style={{ fontSize: '0.58rem', color: '#475569', fontWeight: 'bold' }}>Chiriquí</div>
-                      <div style={{ fontSize: '0.55rem', color: '#64748b', marginTop: '0.15rem', textTransform: 'uppercase', fontWeight: 'bold' }}>
-                        LABORATORIO DE SUELOS Y MATERIALES
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td colSpan="3" style={{ border: '1px solid #000', textAlign: 'center', padding: '0.4rem', background: '#f8fafc', fontWeight: 'bold', fontSize: '0.98rem', letterSpacing: '0.8px' }}>
-                      CONTROL DE ORDEN DE SERVICIO DEL LSMCH
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <OfficialPrintHeader
+                code="RA-LSMCH-004"
+                revision="Revisión 03"
+                title="CONTROL DE ORDEN DE SERVICIO DEL LSMCH"
+                marginBottom="0.5rem"
+              />
 
               {/* TABLA CONSECUTIVA DE ÓRDENES DE SERVICIO */}
               <table style={{ width: '100%', borderCollapse: 'collapse', border: '1.5px solid #000', fontSize: '0.72rem', marginTop: '0.25rem' }}>
@@ -7439,39 +7888,11 @@ export const ClientsServicesModule = () => {
               {/* FORMATO IMPRESO OFICIAL DE ORDEN DE SERVICIO (RA-LSMCH-005 Revisión 03) */}
               <div className="print-page" style={{ color: '#000', fontFamily: 'Arial, sans-serif', fontSize: '0.78rem', lineHeight: '1.3' }}>
                 {/* ENCABEZADO INSTITUCIONAL */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                  {/* LOGO UTP IZQUIERDA */}
-                  <div style={{ width: '18%', textAlign: 'center' }}>
-                    <img src="/utp-logo.png" alt="UTP Logo" style={{ height: '62px', objectFit: 'contain' }} />
-                  </div>
-
-                  {/* TÍTULO CENTRO */}
-                  <div style={{ width: '64%', textAlign: 'center' }}>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 'bold', lineHeight: '1.2' }}>UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold', lineHeight: '1.2' }}>CENTRO REGIONAL DE CHIRIQUÍ</div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold', lineHeight: '1.2' }}>LABORATORIO DE SUELOS Y MATERIALES</div>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 'bold', lineHeight: '1.2' }}>RA-LSMCH-005</div>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 'bold', lineHeight: '1.2' }}>Revisión 04</div>
-                  </div>
-
-                  {/* LOGO LSMCH DERECHA */}
-                  <div style={{ width: '18%', textAlign: 'center' }}>
-                    <img
-                      src="/lsmch-logo.png"
-                      alt="LSMCH Logo"
-                      style={{ height: '55px', objectFit: 'contain' }}
-                      onError={(e) => {
-                        e.target.style.display = 'none';
-                        if (e.target.nextSibling) e.target.nextSibling.style.display = 'block';
-                      }}
-                    />
-                    <div style={{ display: 'none' }}>
-                      <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#b91c1c' }}>LSMCH</div>
-                      <div style={{ fontSize: '0.55rem', fontWeight: 'bold', color: '#0369a1' }}>Laboratorio de Suelos y Materiales</div>
-                      <div style={{ fontSize: '0.55rem', fontWeight: 'bold', color: '#047857' }}>Chiriquí</div>
-                    </div>
-                  </div>
-                </div>
+                <OfficialPrintHeader
+                  code="RA-LSMCH-005"
+                  revision="Revisión 04"
+                  marginBottom="0.5rem"
+                />
 
                 {/* FILA SUPERIOR: NÚMERO DE ORDEN Y TABLA DE FECHA */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.6rem' }}>
@@ -8139,15 +8560,6 @@ export const ClientsServicesModule = () => {
                 style={{ fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.3rem', padding: '0.35rem 0.75rem' }}
               >
                 <Plus size={14} /> Nueva Ubicación / Zona
-              </button>
-
-              <button
-                onClick={handleResetMobZones}
-                className="btn btn-secondary"
-                style={{ fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.3rem', padding: '0.35rem 0.75rem' }}
-                title="Restaurar tarifario por defecto"
-              >
-                <RotateCcw size={14} /> Restaurar Tarifario Oficial
               </button>
 
               <div style={{ flex: 1, minWidth: '180px', position: 'relative' }}>
@@ -8852,25 +9264,12 @@ export const ClientsServicesModule = () => {
             {/* DOCUMENTO IMPRESO OFICIAL UTP */}
             <div className="printable-report" style={{ background: '#ffffff', color: '#000000', padding: '1.5rem', fontFamily: 'Arial, sans-serif' }}>
               {/* ENCABEZADO OFICIAL */}
-              <div style={{ border: '2px solid #000', marginBottom: '1rem' }}>
-                <div style={{ display: 'flex', borderBottom: '1px solid #000' }}>
-                  <div style={{ width: '120px', padding: '0.4rem', borderRight: '1px solid #000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <img src={LAB_INFO.logoUrl} alt="Logo UTP" style={{ maxHeight: '55px', maxWidth: '100px' }} />
-                  </div>
-                  <div style={{ flex: 1, padding: '0.4rem', textAlign: 'center', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '0.85rem' }}>UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</div>
-                    <div style={{ fontWeight: 'bold', fontSize: '0.78rem' }}>CENTRO REGIONAL DE CHIRIQUÍ</div>
-                    <div style={{ fontWeight: 'bold', fontSize: '0.78rem', color: '#1e3a8a' }}>LABORATORIO DE SUELOS Y MATERIALES DE CONSTRUCCIÓN (LSMCH)</div>
-                    <div style={{ fontWeight: 'bold', fontSize: '0.82rem', marginTop: '0.2rem' }}>REGISTRO CONSECUTIVO DE INFORMES DE RESULTADOS</div>
-                  </div>
-                  <div style={{ width: '150px', padding: '0.4rem', borderLeft: '1px solid #000', fontSize: '0.68rem', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                    <div><strong>Código:</strong> RA-LSMCH-005</div>
-                    <div><strong>Revisión:</strong> 03</div>
-                    <div><strong>Página:</strong> 1 de 1</div>
-                    <div><strong>Fecha:</strong> {new Date().toLocaleDateString('es-PA')}</div>
-                  </div>
-                </div>
-              </div>
+              <OfficialPrintHeader
+                code="RA-LSMCH-005"
+                revision="Revisión 03"
+                title="REGISTRO CONSECUTIVO DE INFORMES DE RESULTADOS"
+                marginBottom="1rem"
+              />
 
               {/* TABLA CONSECUTIVA DE INFORMES */}
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.72rem', marginBottom: '1.5rem' }}>
@@ -8963,27 +9362,12 @@ export const ClientsServicesModule = () => {
             {/* DOCUMENTO IMPRESO OFICIAL UTP / LSMCH - RA-LSMCH-037 */}
             <div className="printable-report" style={{ background: '#ffffff', color: '#000000', padding: '1.5rem', fontFamily: 'Arial, sans-serif' }}>
               {/* ENCABEZADO FORMATO OFICIAL */}
-              <table style={{ width: '100%', borderCollapse: 'collapse', border: '1.5px solid #000', marginBottom: '0.5rem' }}>
-                <tbody>
-                  <tr>
-                    <td style={{ width: '22%', border: '1px solid #000', padding: '0.4rem', textAlign: 'center', verticalAlign: 'middle' }}>
-                      <img src={LAB_INFO.logoUrl} alt="Logo UTP" style={{ maxHeight: '55px', maxWidth: '100%' }} />
-                      <div style={{ fontWeight: 'bold', fontSize: '0.7rem', marginTop: '0.2rem' }}>UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</div>
-                    </td>
-                    <td style={{ width: '56%', border: '1px solid #000', padding: '0.4rem', textAlign: 'center', verticalAlign: 'middle' }}>
-                      <div style={{ fontWeight: 'bold', fontSize: '0.9rem' }}>LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ</div>
-                      <div style={{ fontWeight: 'bold', fontSize: '0.85rem' }}>REGISTROS ADMINISTRATIVOS</div>
-                      <div style={{ fontWeight: 'bold', fontSize: '0.95rem', color: '#1e3a8a', margin: '0.1rem 0' }}>RA-LSMCH-037</div>
-                      <div style={{ fontWeight: 'bold', fontSize: '1rem', borderTop: '1px solid #000', paddingTop: '0.2rem', marginTop: '0.2rem' }}>PEDIDOS DE LOS CLIENTES</div>
-                    </td>
-                    <td style={{ width: '22%', border: '1px solid #000', padding: '0.4rem', textAlign: 'center', verticalAlign: 'middle' }}>
-                      <div style={{ fontWeight: 'bold', fontSize: '1.1rem', color: '#dc2626' }}>LSMCH</div>
-                      <div style={{ fontSize: '0.65rem', fontWeight: 'bold' }}>Laboratorio de Suelos y Materiales Chiriquí</div>
-                      <div style={{ fontSize: '0.75rem', fontWeight: 'bold', marginTop: '0.2rem' }}>LABORATORIO DE SUELOS Y MATERIALES</div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <OfficialPrintHeader
+                code="RA-LSMCH-037"
+                revision="Revisión 01"
+                title="PEDIDOS DE LOS CLIENTES"
+                marginBottom="0.5rem"
+              />
 
               <div style={{ fontSize: '0.75rem', marginBottom: '0.5rem', fontStyle: 'italic' }}>
                 El cliente o personal del Laboratorio debe completar este formulario y entregarlo al Laboratorio. Posteriormente se le enviará al cliente la respuesta.

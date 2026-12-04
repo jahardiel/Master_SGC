@@ -1,64 +1,45 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
 
 :root {
-  /* Color Palette - Dark Theme (Default) */
-  --bg-main: #0b0f19;
-  --bg-card: rgba(18, 26, 43, 0.75);
-  --bg-card-hover: rgba(26, 37, 61, 0.85);
-  --bg-surface: #131c2e;
-  --bg-input: #1a263e;
-  
-  --border-color: rgba(255, 255, 255, 0.1);
-  --border-color-highlight: rgba(0, 210, 255, 0.4);
-  
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  
-  --primary: #0284c7;
-  --primary-hover: #0369a1;
-  --primary-glow: rgba(2, 132, 199, 0.35);
-  
-  --accent: #38bdf8;
-  --accent-gradient: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
-  
-  /* Status Traffic Light (Semaforización) */
-  --status-vigente: #10b981; /* Green */
-  --status-vigente-bg: rgba(16, 185, 129, 0.15);
-  
-  --status-proximo: #f59e0b; /* Yellow */
-  --status-proximo-bg: rgba(245, 158, 11, 0.15);
-  
-  --status-vencido: #ef4444; /* Red */
-  --status-vencido-bg: rgba(239, 68, 68, 0.15);
-  
-  --status-mantenimiento: #8b5cf6; /* Purple */
-  --status-mantenimiento-bg: rgba(139, 92, 246, 0.15);
-
-  --shadow-main: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
-  --glass-blur: blur(12px);
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-}
-
-[data-theme='light'] {
+  /* Color Palette - Light Theme */
   --bg-main: #f8fafc;
   --bg-card: rgba(255, 255, 255, 0.85);
   --bg-card-hover: rgba(241, 245, 249, 0.95);
   --bg-surface: #ffffff;
   --bg-input: #f1f5f9;
-  
+
   --border-color: rgba(0, 0, 0, 0.08);
   --border-color-highlight: rgba(2, 132, 199, 0.5);
-  
+
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #94a3b8;
-  
+
   --primary: #0284c7;
+  --primary-hover: #0369a1;
   --primary-glow: rgba(2, 132, 199, 0.2);
+
+  --accent: #0284c7;
+  --accent-gradient: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+
+  /* Status Traffic Light (Semaforización) */
+  --status-vigente: #10b981; /* Green */
+  --status-vigente-bg: rgba(16, 185, 129, 0.15);
+
+  --status-proximo: #f59e0b; /* Yellow */
+  --status-proximo-bg: rgba(245, 158, 11, 0.15);
+
+  --status-vencido: #ef4444; /* Red */
+  --status-vencido-bg: rgba(239, 68, 68, 0.15);
+
+  --status-mantenimiento: #8b5cf6; /* Purple */
+  --status-mantenimiento-bg: rgba(139, 92, 246, 0.15);
+
   --shadow-main: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+  --glass-blur: blur(12px);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
 }
 
 * {

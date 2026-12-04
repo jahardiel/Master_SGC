@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { api } from '../services/api';
 import {
   INITIAL_EQUIPMENT,
   INITIAL_CALIBRATIONS,
@@ -372,11 +373,57 @@ export const AppProvider = ({ children }) => {
   const [activeSystemModule, setActiveSystemModule] = useState('clients-services'); // 'clients-services' | 'equipments' | 'samples' | 'hub'
   const [activeClientsTab, setActiveClientsTab] = useState('clients'); // 'clients' | 'catalog' | 'quotations' | 'orders'
   const [currentRole, setCurrentRole] = useState(ROLES.ADMIN);
-  const [theme, setTheme] = useState(() => localStorage.getItem('lsmch_theme') || 'dark');
+  const theme = 'light';
+  const setTheme = () => {};
   const [activeModule, setActiveModule] = useState('dashboard');
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState('ALL');
   const [selectedEquipmentForResume, setSelectedEquipmentForResume] = useState(null);
   const [selectedAcquisitionForRt008, setSelectedAcquisitionForRt008] = useState(null);
+
+  const DEFAULT_QUOTERS = [
+    'Licdo. Ricardo Montero',
+    'Licdo. Juan Quiel',
+    'Ing. Amir Atencio',
+    'Carmen Jurado',
+  ];
+
+  const DEFAULT_DELIVERY_TIMES = [
+    '24 a 48 horas hábiles',
+    '3 a 5 días hábiles',
+    '5 a 7 días hábiles',
+    '7 a 10 días hábiles',
+    '10 a 15 días hábiles',
+    '15 a 20 días hábiles',
+    '28 días (según edad de curado)',
+  ];
+
+  const [quotersList, setQuotersList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('lsmch_quoters_list');
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_QUOTERS;
+    } catch {
+      return DEFAULT_QUOTERS;
+    }
+  });
+
+  const [deliveryTimesList, setDeliveryTimesList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('lsmch_delivery_times_list');
+      const parsed = saved ? JSON.parse(saved) : null;
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_DELIVERY_TIMES;
+    } catch {
+      return DEFAULT_DELIVERY_TIMES;
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem('lsmch_quoters_list', JSON.stringify(quotersList));
+  }, [quotersList]);
+
+  useEffect(() => {
+    localStorage.setItem('lsmch_delivery_times_list', JSON.stringify(deliveryTimesList));
+  }, [deliveryTimesList]);
 
   const [categoryTemplates, setCategoryTemplates] = useState(() => {
     const saved = localStorage.getItem('lsmch_category_templates');
@@ -459,13 +506,128 @@ export const AppProvider = ({ children }) => {
   }, [serviceOrders]);
 
   useEffect(() => {
-    localStorage.setItem('lsmch_theme', theme);
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
+    localStorage.removeItem('lsmch_theme');
+    document.documentElement.setAttribute('data-theme', 'light');
+  }, []);
+
+  // Hidratación completa desde PostgreSQL vía Backend REST API (las 16 tablas)
+  useEffect(() => {
+    let isMounted = true;
+
+    const hydrateFromBackend = async () => {
+      const endpoints = [
+        ['clients', '/clients'],
+        ['equipments', '/equipments'],
+        ['auditLogs', '/audit-logs'],
+        ['calibrations', '/calibrations'],
+        ['calibrationReports', '/calibration-reports'],
+        ['maintenances', '/maintenances'],
+        ['acquisitions', '/acquisitions'],
+        ['verificationsRt008', '/verifications-rt008'],
+        ['sgcDocumentTypes', '/sgc-document-types'],
+        ['sgcDocuments', '/sgc-documents'],
+        ['servicesCatalog', '/services-catalog'],
+        ['mobilizationZones', '/mobilization-zones'],
+        ['quotations', '/quotations'],
+        ['clientOrders', '/client-orders'],
+        ['serviceOrders', '/service-orders'],
+        ['samples', '/samples'],
+        ['appSettings', '/app-settings'],
+      ];
+
+      const results = await Promise.allSettled(endpoints.map(([, path]) => api.get(path)));
+      if (!isMounted) return;
+
+      const byKey = {};
+      endpoints.forEach(([key, path], idx) => {
+        const res = results[idx];
+        if (res.status === 'fulfilled') {
+          byKey[key] = res.value;
+        } else {
+          console.warn(`[API] No se pudo cargar ${path} desde backend:`, res.reason?.message);
+        }
+      });
+
+      if (Array.isArray(byKey.clients) && byKey.clients.length > 0) {
+        setClients(byKey.clients.map(sanitizeClientData));
+      }
+      if (Array.isArray(byKey.equipments) && byKey.equipments.length > 0) {
+        setEquipments(byKey.equipments);
+      }
+      if (Array.isArray(byKey.auditLogs) && byKey.auditLogs.length > 0) {
+        setAuditLogs(byKey.auditLogs);
+      }
+      if (Array.isArray(byKey.calibrations) && byKey.calibrations.length > 0) {
+        setCalibrations(byKey.calibrations);
+      }
+      if (Array.isArray(byKey.calibrationReports) && byKey.calibrationReports.length > 0) {
+        setCalibrationReports(byKey.calibrationReports);
+      }
+      if (Array.isArray(byKey.maintenances) && byKey.maintenances.length > 0) {
+        setMaintenances(byKey.maintenances);
+      }
+      if (Array.isArray(byKey.acquisitions) && byKey.acquisitions.length > 0) {
+        setAcquisitions(byKey.acquisitions);
+      }
+      if (Array.isArray(byKey.verificationsRt008) && byKey.verificationsRt008.length > 0) {
+        setVerificationsRt008(byKey.verificationsRt008);
+      }
+      if (Array.isArray(byKey.sgcDocumentTypes) && byKey.sgcDocumentTypes.length > 0) {
+        const typesMap = {};
+        byKey.sgcDocumentTypes.forEach((t) => {
+          if (t?.code) typesMap[t.code] = t;
+        });
+        setSgcDocumentTypes(typesMap);
+      }
+      if (Array.isArray(byKey.sgcDocuments) && byKey.sgcDocuments.length > 0) {
+        setSgcDocuments(byKey.sgcDocuments);
+      }
+      if (Array.isArray(byKey.servicesCatalog) && byKey.servicesCatalog.length > 0) {
+        setServicesCatalog(
+          byKey.servicesCatalog.map((s, idx) => ({
+            ...s,
+            codigoEnsayo: formatServiceCode(s.codigoEnsayo, idx + 1),
+          }))
+        );
+      }
+      if (Array.isArray(byKey.mobilizationZones) && byKey.mobilizationZones.length > 0) {
+        setMobilizationZones(byKey.mobilizationZones);
+      }
+      if (Array.isArray(byKey.quotations) && byKey.quotations.length > 0) {
+        setQuotations(byKey.quotations);
+      }
+      if (Array.isArray(byKey.clientOrders) && byKey.clientOrders.length > 0) {
+        setClientOrders(byKey.clientOrders);
+      }
+      if (Array.isArray(byKey.serviceOrders) && byKey.serviceOrders.length > 0) {
+        setServiceOrders(byKey.serviceOrders);
+      }
+      if (Array.isArray(byKey.samples) && byKey.samples.length > 0) {
+        setSamples(byKey.samples);
+      }
+      if (byKey.appSettings && typeof byKey.appSettings === 'object') {
+        if (Array.isArray(byKey.appSettings.quoters) && byKey.appSettings.quoters.length > 0) {
+          setQuotersList(byKey.appSettings.quoters);
+        } else {
+          api.put('/app-settings/quoters', { value: DEFAULT_QUOTERS }).catch(() => {});
+        }
+        if (Array.isArray(byKey.appSettings.delivery_times) && byKey.appSettings.delivery_times.length > 0) {
+          setDeliveryTimesList(byKey.appSettings.delivery_times);
+        } else {
+          api.put('/app-settings/delivery_times', { value: DEFAULT_DELIVERY_TIMES }).catch(() => {});
+        }
+      }
+    };
+
+    hydrateFromBackend();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const logAction = (action, details) => {
     const newLog = {
-      id: `LOG-${Date.now()}`,
+      id: `LOG-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       timestamp: new Date().toLocaleString('es-PA'),
       user: currentRole.name,
       role: currentRole.key,
@@ -473,6 +635,9 @@ export const AppProvider = ({ children }) => {
       details,
     };
     setAuditLogs((prev) => [newLog, ...prev]);
+    api.post('/audit-logs', newLog).catch((err) => {
+      console.warn('[API] Error persistiendo audit log:', err.message);
+    });
   };
 
   const addEquipment = (newEqData) => {
@@ -489,6 +654,9 @@ export const AppProvider = ({ children }) => {
     };
 
     setEquipments((prev) => [equipment, ...prev]);
+    api.post('/equipments', equipment).catch((err) => {
+      console.warn('[API] Error guardando equipo en backend:', err.message);
+    });
     logAction('CREAR_EQUIPO', `Creado equipo ${equipment.code} (${equipment.noActivoUtp}) - ${equipment.name}`);
     return equipment;
   };
@@ -511,6 +679,9 @@ export const AppProvider = ({ children }) => {
     });
 
     setEquipments((prev) => [...formattedList, ...prev]);
+    api.post('/equipments/bulk', { equipments: formattedList }).catch((err) => {
+      console.warn('[API] Error importando lote de equipos en backend:', err.message);
+    });
     logAction('IMPORTACION_LOTE', `Importados ${formattedList.length} equipos manteniendo el orden original del archivo.`);
   };
 
@@ -523,12 +694,18 @@ export const AppProvider = ({ children }) => {
         return eq;
       })
     );
+    api.put(`/equipments/${encodeURIComponent(id)}`, updatedFields).catch((err) => {
+      console.warn('[API] Error actualizando equipo en backend:', err.message);
+    });
     logAction('ACTUALIZAR_EQUIPO', `Actualizado registro de equipo ${id}`);
   };
 
   const deleteEquipment = (id) => {
     const eq = equipments.find((e) => e.id === id);
     setEquipments((prev) => prev.filter((e) => e.id !== id));
+    api.delete(`/equipments/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando equipo en backend:', err.message);
+    });
     logAction('ELIMINAR_EQUIPO', `Eliminado equipo ${eq?.code || id}`);
   };
 
@@ -536,6 +713,9 @@ export const AppProvider = ({ children }) => {
   const deleteMultipleEquipments = (idsArray) => {
     if (!idsArray || idsArray.length === 0) return;
     setEquipments((prev) => prev.filter((e) => !idsArray.includes(e.id)));
+    api.post('/equipments/bulk-delete', { ids: idsArray }).catch((err) => {
+      console.warn('[API] Error eliminando lote de equipos en backend:', err.message);
+    });
     logAction('ELIMINACION_LOTE', `Eliminados ${idsArray.length} equipos del inventario.`);
   };
 
@@ -558,6 +738,9 @@ export const AppProvider = ({ children }) => {
     };
 
     setCalibrations((prev) => [calibration, ...prev]);
+    api.post('/calibrations', calibration).catch((err) => {
+      console.warn('[API] Error guardando calibración:', err.message);
+    });
 
     let newEquipmentStatus = EQUIPMENT_STATUS.OPERATIVO;
     if (calData.result === 'Rechazado' || calData.result === 'No Conforme') {
@@ -577,24 +760,25 @@ export const AppProvider = ({ children }) => {
   };
 
   const updateCalibration = (id, updatedFields) => {
+    const payload = { ...updatedFields };
+    if (updatedFields.nextDate) {
+      payload.status = calculateCalibrationStatus(updatedFields.nextDate);
+    }
     setCalibrations((prev) =>
-      prev.map((c) => {
-        if (c.id === id) {
-          const updated = { ...c, ...updatedFields };
-          if (updatedFields.nextDate) {
-            updated.status = calculateCalibrationStatus(updatedFields.nextDate);
-          }
-          return updated;
-        }
-        return c;
-      })
+      prev.map((c) => (c.id === id ? { ...c, ...payload } : c))
     );
+    api.put(`/calibrations/${encodeURIComponent(id)}`, payload).catch((err) => {
+      console.warn('[API] Error actualizando calibración:', err.message);
+    });
     logAction('ACTUALIZAR_CALIBRACION', `Actualizado registro de calibración ${id}`);
   };
 
   const deleteCalibration = (id) => {
     const cal = calibrations.find((c) => c.id === id);
     setCalibrations((prev) => prev.filter((c) => c.id !== id));
+    api.delete(`/calibrations/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando calibración:', err.message);
+    });
     logAction('ELIMINAR_CALIBRACION', `Eliminado registro de calibración ${cal?.certificateNo || id}`);
   };
 
@@ -646,6 +830,9 @@ export const AppProvider = ({ children }) => {
     });
 
     setCalibrations((prev) => [...newCalibrations, ...prev]);
+    api.post('/calibrations/bulk', { calibrations: newCalibrations }).catch((err) => {
+      console.warn('[API] Error vinculando calibraciones en lote:', err.message);
+    });
     logAction('VINCULAR_CALIBRACION', `Vinculados ${newCalibrations.length} equipos al Programa DT-LSMCH-008.`);
     return newCalibrations.length;
   };
@@ -728,6 +915,16 @@ export const AppProvider = ({ children }) => {
     };
 
     setCalibrationReports((prev) => [newReport, ...prev]);
+    api
+      .post('/calibration-reports', newReport)
+      .then((saved) => {
+        if (saved?.id && saved.fileData) {
+          setCalibrationReports((prev) => prev.map((r) => (r.id === saved.id ? saved : r)));
+        }
+      })
+      .catch((err) => {
+        console.warn('[API] Error guardando certificado RT-056:', err.message);
+      });
 
     // REQUISITO CLAVE: Actualización automática en la base de datos del inventario y Hoja de Vida
     if (selectedEq) {
@@ -832,22 +1029,43 @@ export const AppProvider = ({ children }) => {
         return rep;
       })
     );
+    api
+      .put(`/calibration-reports/${encodeURIComponent(id)}`, updatedFields)
+      .then((saved) => {
+        if (saved?.id && saved.fileData) {
+          setCalibrationReports((prev) => prev.map((r) => (r.id === saved.id ? saved : r)));
+        }
+      })
+      .catch((err) => {
+        console.warn('[API] Error actualizando certificado RT-056:', err.message);
+      });
     logAction('ACTUALIZAR_ENTRADA_CERTIFICADO', `Actualizado informe de calibración ${id}.`);
   };
 
   const deleteCalibrationReport = (id) => {
     const rep = calibrationReports.find((r) => r.id === id);
     setCalibrationReports((prev) => prev.filter((r) => r.id !== id));
+    api.delete(`/calibration-reports/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando certificado RT-056:', err.message);
+    });
     logAction('ELIMINAR_ENTRADA_CERTIFICADO', `Eliminado informe de calibración ${rep?.certificateNo || id} del equipo ${rep?.internalId || ''}.`);
   };
 
   const deleteMultipleCalibrationReports = (idsArray) => {
     if (!idsArray || idsArray.length === 0) return;
     setCalibrationReports((prev) => prev.filter((r) => !idsArray.includes(r.id)));
+    api.post('/calibration-reports/bulk-delete', { ids: idsArray }).catch((err) => {
+      console.warn('[API] Error eliminando lote de certificados RT-056:', err.message);
+    });
     logAction('ELIMINAR_MULTIPLE_CERTIFICADOS', `Eliminados ${idsArray.length} informes de calibración.`);
   };
 
   const updateCalibrationRevisionRt056 = (reportId, revisionData) => {
+    const targetRep = calibrationReports.find((r) => r.id === reportId);
+    const mergedRevision = {
+      ...(targetRep?.revisionRt056 || {}),
+      ...revisionData,
+    };
     setCalibrationReports((prev) =>
       prev.map((rep) => {
         if (rep.id === reportId) {
@@ -862,6 +1080,9 @@ export const AppProvider = ({ children }) => {
         return rep;
       })
     );
+    api.put(`/calibration-reports/${encodeURIComponent(reportId)}`, { revisionRt056: mergedRevision }).catch((err) => {
+      console.warn('[API] Error actualizando revisión RT-056:', err.message);
+    });
     logAction('ACTUALIZAR_REVISION_RT056', `Actualizada revisión de certificado RT-LSMCH-056 para informe ${reportId}.`);
   };
 
@@ -876,6 +1097,9 @@ export const AppProvider = ({ children }) => {
       color: newType.color || '#0284c7',
     };
     setSgcDocumentTypes((prev) => ({ ...prev, [code]: typeObj }));
+    api.post('/sgc-document-types', typeObj).catch((err) => {
+      console.warn('[API] Error guardando tipo de documento SGC:', err.message);
+    });
     logAction('AGREGAR_TIPO_DOCUMENTO_SGC', `Agregado nuevo tipo de documento: ${code} — ${typeObj.label}`);
     return typeObj;
   };
@@ -885,6 +1109,9 @@ export const AppProvider = ({ children }) => {
       const copy = { ...prev };
       delete copy[code];
       return copy;
+    });
+    api.delete(`/sgc-document-types/${encodeURIComponent(code)}`).catch((err) => {
+      console.warn('[API] Error eliminando tipo de documento SGC:', err.message);
     });
     logAction('ELIMINAR_TIPO_DOCUMENTO_SGC', `Eliminado tipo de documento: ${code}`);
   };
@@ -924,6 +1151,16 @@ export const AppProvider = ({ children }) => {
     };
 
     setSgcDocuments((prev) => [newDoc, ...prev]);
+    api
+      .post('/sgc-documents', newDoc)
+      .then((saved) => {
+        if (saved?.id) {
+          setSgcDocuments((prev) => prev.map((d) => (d.id === saved.id ? saved : d)));
+        }
+      })
+      .catch((err) => {
+        console.warn('[API] Error guardando documento SGC:', err.message);
+      });
     logAction('REGISTRAR_DOCUMENTO_SGC', `Registrado documento ${newDoc.code} — ${newDoc.title} en la Lista Maestra.`);
     return newDoc;
   };
@@ -941,22 +1178,64 @@ export const AppProvider = ({ children }) => {
         return doc;
       })
     );
+    api
+      .put(`/sgc-documents/${encodeURIComponent(id)}`, updatedFields)
+      .then((saved) => {
+        if (saved?.id) {
+          setSgcDocuments((prev) => prev.map((d) => (d.id === saved.id ? saved : d)));
+        }
+      })
+      .catch((err) => {
+        console.warn('[API] Error actualizando documento SGC:', err.message);
+      });
     logAction('ACTUALIZAR_DOCUMENTO_SGC', `Actualizada información del documento ID: ${id}`);
   };
 
   const deleteSgcDocument = (id) => {
     const doc = sgcDocuments.find((d) => d.id === id);
     setSgcDocuments((prev) => prev.filter((d) => d.id !== id));
+    api.delete(`/sgc-documents/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando documento SGC:', err.message);
+    });
     logAction('ELIMINAR_DOCUMENTO_SGC', `Eliminado documento ${doc ? doc.code : id} de la Lista Maestra.`);
   };
 
   const deleteMultipleSgcDocuments = (idsArray) => {
     if (!Array.isArray(idsArray) || idsArray.length === 0) return;
     setSgcDocuments((prev) => prev.filter((d) => !idsArray.includes(d.id)));
+    api.post('/sgc-documents/bulk-delete', { ids: idsArray }).catch((err) => {
+      console.warn('[API] Error eliminando lote de documentos SGC:', err.message);
+    });
     logAction('ELIMINAR_DOCUMENTOS_SGC_LOTE', `Eliminados ${idsArray.length} documentos de la Lista Maestra.`);
   };
 
   const addDocumentRevision = (id, revisionData) => {
+    const targetDoc = sgcDocuments.find((d) => d.id === id);
+    let updatedPayload = null;
+    if (targetDoc) {
+      const oldHistEntry = {
+        revision: targetDoc.revision,
+        date: targetDoc.fechaAprobacion || targetDoc.effectiveDate,
+        reason: revisionData.changeReason || 'Revisión periódica y actualización de requisitos.',
+        approvedBy: targetDoc.responsable || 'LSMCH',
+        archivedFileName: targetDoc.fileName,
+        archivedFileData: targetDoc.fileData,
+      };
+      updatedPayload = {
+        revision: revisionData.newRevision || String(parseInt(targetDoc.revision, 10) + 1).padStart(2, '0'),
+        fechaAprobacion: revisionData.fechaAprobacion || new Date().toISOString().split('T')[0],
+        proximaRevision: revisionData.proximaRevision || targetDoc.proximaRevision || '5 años o hasta su nueva actualización',
+        responsable: revisionData.responsable || targetDoc.responsable || 'LSMCH',
+        fileName: revisionData.fileName || targetDoc.fileName,
+        fileSize: revisionData.fileSize || targetDoc.fileSize,
+        fileData: revisionData.fileData !== undefined ? revisionData.fileData : targetDoc.fileData,
+        fileType: revisionData.fileType || targetDoc.fileType,
+        format: revisionData.format || targetDoc.format,
+        revisionsHistory: [oldHistEntry, ...(targetDoc.revisionsHistory || [])],
+        status: 'V',
+      };
+    }
+
     setSgcDocuments((prev) =>
       prev.map((doc) => {
         if (doc.id === id) {
@@ -989,15 +1268,19 @@ export const AppProvider = ({ children }) => {
         return doc;
       })
     );
+    if (updatedPayload) {
+      api
+        .put(`/sgc-documents/${encodeURIComponent(id)}`, updatedPayload)
+        .then((saved) => {
+          if (saved?.id) {
+            setSgcDocuments((prev) => prev.map((d) => (d.id === saved.id ? saved : d)));
+          }
+        })
+        .catch((err) => {
+          console.warn('[API] Error guardando revisión SGC:', err.message);
+        });
+    }
     logAction('REVISION_DOCUMENTO_SGC', `Emitida nueva versión para documento ID: ${id}`);
-  };
-
-  const resetSgcDocuments = () => {
-    setSgcDocuments(INITIAL_SGC_DOCUMENTS);
-    setSgcDocumentTypes(SGC_DOCUMENT_TYPES);
-    localStorage.removeItem('lsmch_sgc_documents');
-    localStorage.removeItem('lsmch_sgc_document_types');
-    logAction('RESTABLECER_DOCUMENTOS_SGC', 'Lista Maestra de Documentos del SGC restaurada a valores oficiales de DG-LSMCH-019.');
   };
 
   const importSgcDocuments = (importedDocs, mode = 'append') => {
@@ -1005,6 +1288,9 @@ export const AppProvider = ({ children }) => {
     
     if (mode === 'replace') {
       setSgcDocuments(importedDocs);
+      api.post('/sgc-documents/import', { documents: importedDocs, mode: 'replace' }).catch((err) => {
+        console.warn('[API] Error importando documentos SGC (replace):', err.message);
+      });
       logAction('IMPORTAR_DOCUMENTOS_SGC', `Reemplazada Lista Maestra con ${importedDocs.length} documentos desde archivo.`);
       return importedDocs.length;
     }
@@ -1032,6 +1318,9 @@ export const AppProvider = ({ children }) => {
       return [...toAdd, ...updatedExisting];
     });
 
+    api.post('/sgc-documents/import', { documents: importedDocs, mode: 'append' }).catch((err) => {
+      console.warn('[API] Error importando documentos SGC (append):', err.message);
+    });
     logAction('IMPORTAR_DOCUMENTOS_SGC', `Importados/actualizados ${importedDocs.length} documentos desde archivo en la Lista Maestra.`);
     return importedDocs.length;
   };
@@ -1040,6 +1329,9 @@ export const AppProvider = ({ children }) => {
     const newId = `ACQ-${Date.now().toString().slice(-5)}`;
     const acquisition = { ...acqData, id: newId };
     setAcquisitions((prev) => [acquisition, ...prev]);
+    api.post('/acquisitions', acquisition).catch((err) => {
+      console.warn('[API] Error guardando adquisición:', err.message);
+    });
 
     logAction('REGISTRAR_ADQUISICION', `Registrada recepción/adquisición RT-LSMCH-006 para ${acqData.nombreEquipoBien}.`);
   };
@@ -1048,12 +1340,18 @@ export const AppProvider = ({ children }) => {
     setAcquisitions((prev) =>
       prev.map((a) => (a.id === id ? { ...a, ...updatedFields } : a))
     );
+    api.put(`/acquisitions/${encodeURIComponent(id)}`, updatedFields).catch((err) => {
+      console.warn('[API] Error actualizando adquisición:', err.message);
+    });
     logAction('ACTUALIZAR_ADQUISICION', `Actualizado registro de adquisición RT-LSMCH-006 ${id}`);
   };
 
   const deleteAcquisition = (id) => {
     const acq = acquisitions.find((a) => a.id === id);
     setAcquisitions((prev) => prev.filter((a) => a.id !== id));
+    api.delete(`/acquisitions/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando adquisición:', err.message);
+    });
     logAction('ELIMINAR_ADQUISICION', `Eliminado registro de adquisición ${acq?.noIdAsignado || id}`);
   };
 
@@ -1061,6 +1359,9 @@ export const AppProvider = ({ children }) => {
     const newId = `MNT-${Date.now().toString().slice(-5)}`;
     const maintenance = { ...mntData, id: newId };
     setMaintenances((prev) => [maintenance, ...prev]);
+    api.post('/maintenances', maintenance).catch((err) => {
+      console.warn('[API] Error guardando mantenimiento:', err.message);
+    });
 
     let newStatus = EQUIPMENT_STATUS.OPERATIVO;
     if (mntData.status === 'En Proceso' || mntData.type === 'Correctivo') {
@@ -1078,12 +1379,18 @@ export const AppProvider = ({ children }) => {
     setMaintenances((prev) =>
       prev.map((m) => (m.id === id ? { ...m, ...updatedFields } : m))
     );
+    api.put(`/maintenances/${encodeURIComponent(id)}`, updatedFields).catch((err) => {
+      console.warn('[API] Error actualizando mantenimiento:', err.message);
+    });
     logAction('ACTUALIZAR_MANTENIMIENTO', `Actualizado registro de mantenimiento ${id}`);
   };
 
   const deleteMaintenance = (id) => {
     const mnt = maintenances.find((m) => m.id === id);
     setMaintenances((prev) => prev.filter((m) => m.id !== id));
+    api.delete(`/maintenances/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando mantenimiento:', err.message);
+    });
     logAction('ELIMINAR_MANTENIMIENTO', `Eliminado registro de mantenimiento ${mnt?.equipmentCode || id}`);
   };
 
@@ -1091,6 +1398,9 @@ export const AppProvider = ({ children }) => {
     const newId = `VER-RT008-${Date.now().toString().slice(-5)}`;
     const verification = { ...verData, id: newId };
     setVerificationsRt008((prev) => [verification, ...prev]);
+    api.post('/verifications-rt008', verification).catch((err) => {
+      console.warn('[API] Error guardando verificación RT-008:', err.message);
+    });
 
     // Si el dictamen es Aprobado, dar de alta en inventario automáticamente si aún no existe
     if (verData.dictamen === 'Aprobado para Uso' || verData.dictamen === 'Aprobado con restricciones') {
@@ -1123,12 +1433,18 @@ export const AppProvider = ({ children }) => {
     setVerificationsRt008((prev) =>
       prev.map((v) => (v.id === id ? { ...v, ...updatedFields } : v))
     );
+    api.put(`/verifications-rt008/${encodeURIComponent(id)}`, updatedFields).catch((err) => {
+      console.warn('[API] Error actualizando verificación RT-008:', err.message);
+    });
     logAction('ACTUALIZAR_VERIFICACION_RT008', `Actualizada ficha de verificación RT-LSMCH-008 ${id}`);
   };
 
   const deleteVerificationRt008 = (id) => {
     const v = verificationsRt008.find((item) => item.id === id);
     setVerificationsRt008((prev) => prev.filter((item) => item.id !== id));
+    api.delete(`/verifications-rt008/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando verificación RT-008:', err.message);
+    });
     logAction('ELIMINAR_VERIFICACION_RT008', `Eliminado registro de verificación RT-LSMCH-008 ${v?.idAsignado || id}`);
   };
 
@@ -1148,6 +1464,9 @@ export const AppProvider = ({ children }) => {
       ],
     };
     setSamples((prev) => [newSample, ...prev]);
+    api.post('/samples', newSample).catch((err) => {
+      console.warn('[API] Error guardando muestra:', err.message);
+    });
     logAction('CREAR_MUESTRA', `Registrada muestra ${newSample.code} - ${newSample.tipoMaterial} (${newSample.cliente})`);
     return newSample;
   };
@@ -1156,29 +1475,41 @@ export const AppProvider = ({ children }) => {
     setSamples((prev) =>
       prev.map((s) => (s.id === id ? { ...s, ...updatedFields } : s))
     );
+    api.put(`/samples/${encodeURIComponent(id)}`, updatedFields).catch((err) => {
+      console.warn('[API] Error actualizando muestra:', err.message);
+    });
     logAction('ACTUALIZAR_MUESTRA', `Actualizada muestra ${id}`);
   };
 
   const deleteSample = (id) => {
     setSamples((prev) => prev.filter((s) => s.id !== id));
+    api.delete(`/samples/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando muestra:', err.message);
+    });
     logAction('ELIMINAR_MUESTRA', `Eliminada muestra ${id}`);
   };
 
   const addSampleCustodyLog = (sampleId, actionText) => {
+    const newLog = {
+      fecha: new Date().toLocaleString('es-PA'),
+      accion: actionText,
+      usuario: currentRole.name,
+    };
+    const existingSample = samples.find((s) => s.id === sampleId);
+    const updatedCustody = [...(existingSample?.cadenaCustodia || []), newLog];
+
     setSamples((prev) =>
       prev.map((s) => {
         if (s.id !== sampleId) return s;
-        const newLog = {
-          fecha: new Date().toLocaleString('es-PA'),
-          accion: actionText,
-          usuario: currentRole.name,
-        };
         return {
           ...s,
           cadenaCustodia: [...(s.cadenaCustodia || []), newLog],
         };
       })
     );
+    api.put(`/samples/${encodeURIComponent(sampleId)}`, { cadenaCustodia: updatedCustody }).catch((err) => {
+      console.warn('[API] Error actualizando custodia de muestra:', err.message);
+    });
     logAction('CUSTODIA_MUESTRA', `Añadido registro de custodia para muestra ${sampleId}`);
   };
 
@@ -1197,88 +1528,116 @@ export const AppProvider = ({ children }) => {
   };
 
   const addClient = (data) => {
-    let newClient;
-    setClients((prev) => {
-      const maxNum = getNextClientNumber(prev);
-      const nextId = `CLI-${String(maxNum + 1).padStart(3, '0')}`;
-      newClient = sanitizeClientData({
-        id: nextId,
-        fechaRegistro: new Date().toISOString().split('T')[0],
-        ...data,
-      });
-      logAction('CREAR_CLIENTE', `Registrado cliente: ${newClient.nombreEmpresa} (${newClient.id})`);
-      return [newClient, ...prev];
+    const maxNum = getNextClientNumber(clients);
+    const nextId = data.id && typeof data.id === 'string' && data.id.startsWith('CLI-')
+      ? data.id
+      : `CLI-${String(maxNum + 1).padStart(3, '0')}`;
+    const newClient = sanitizeClientData({
+      id: nextId,
+      fechaRegistro: new Date().toISOString().split('T')[0],
+      ...data,
     });
+
+    setClients((prev) => [newClient, ...prev]);
+    api.post('/clients', newClient).catch((err) => {
+      console.warn('[API] Error guardando cliente en backend:', err.message);
+    });
+    logAction('CREAR_CLIENTE', `Registrado cliente: ${newClient.nombreEmpresa} (${newClient.id})`);
     return newClient;
   };
 
   const updateClient = (id, updatedFields) => {
+    const existing = clients.find((c) => c.id === id);
+    const merged = sanitizeClientData({ ...(existing || { id }), ...updatedFields });
     setClients((prev) => prev.map((c) => (c.id === id ? sanitizeClientData({ ...c, ...updatedFields }) : c)));
+    api.put(`/clients/${encodeURIComponent(id)}`, merged).catch((err) => {
+      console.warn('[API] Error actualizando cliente en backend:', err.message);
+    });
     logAction('ACTUALIZAR_CLIENTE', `Actualizado cliente ${id}`);
   };
 
   const deleteClient = (id) => {
     setClients((prev) => prev.filter((c) => c.id !== id));
+    api.delete(`/clients/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando cliente en backend:', err.message);
+    });
     logAction('ELIMINAR_CLIENTE', `Eliminado cliente ${id}`);
   };
 
   const deleteMultipleClients = (idsArray) => {
     if (!idsArray || idsArray.length === 0) return;
     setClients((prev) => prev.filter((c) => !idsArray.includes(c.id)));
+    api.post('/clients/bulk-delete', { ids: idsArray }).catch((err) => {
+      console.warn('[API] Error eliminando lote de clientes en backend:', err.message);
+    });
     logAction('ELIMINACION_CLIENTES_LOTE', `Eliminados ${idsArray.length} clientes de la base de datos.`);
   };
 
   const addMultipleClients = (clientsArray) => {
     if (!Array.isArray(clientsArray) || clientsArray.length === 0) return 0;
-    let addedCount = 0;
-    setClients((prev) => {
-      let maxNum = getNextClientNumber(prev);
-      const formattedList = clientsArray.map((client) => {
-        maxNum += 1;
-        const assignedId = client.id && typeof client.id === 'string' && client.id.startsWith('CLI-')
-          ? client.id
-          : `CLI-${String(maxNum).padStart(3, '0')}`;
-        return sanitizeClientData({
-          id: assignedId,
-          fechaRegistro: client.fechaRegistro || new Date().toISOString().split('T')[0],
-          nombreEmpresa: client.nombreEmpresa || 'Cliente Sin Nombre',
-          ruc: client.ruc || '',
-          dv: client.dv || '',
-          contactoNombre: client.contactoNombre || '',
-          responsableProyecto: client.responsableProyecto || client.contactoNombre || '',
-          cargo: client.cargo || '',
-          telefono: client.telefono || '',
-          celular: client.celular || '',
-          email: client.email || '',
-          direccion: client.direccion || '',
-          tipoCliente: client.tipoCliente || 'Empresa Privada',
-          categoria: client.categoria || 'Frecuente',
-          notas: client.notas || '',
-        });
+    let maxNum = getNextClientNumber(clients);
+    const formattedList = clientsArray.map((client) => {
+      maxNum += 1;
+      const assignedId = client.id && typeof client.id === 'string' && client.id.startsWith('CLI-')
+        ? client.id
+        : `CLI-${String(maxNum).padStart(3, '0')}`;
+      return sanitizeClientData({
+        id: assignedId,
+        fechaRegistro: client.fechaRegistro || new Date().toISOString().split('T')[0],
+        nombreEmpresa: client.nombreEmpresa || 'Cliente Sin Nombre',
+        ruc: client.ruc || '',
+        dv: client.dv || '',
+        contactoNombre: client.contactoNombre || '',
+        responsableProyecto: client.responsableProyecto || client.contactoNombre || '',
+        cargo: client.cargo || '',
+        telefono: client.telefono || '',
+        celular: client.celular || '',
+        email: client.email || '',
+        direccion: client.direccion || '',
+        tipoCliente: client.tipoCliente || 'Empresa Privada',
+        categoria: client.categoria || 'Frecuente',
+        notas: client.notas || '',
       });
-      addedCount = formattedList.length;
-      logAction('IMPORTACION_CLIENTES_LOTE', `Importados ${addedCount} clientes numerados secuencialmente.`);
-      return [...formattedList, ...prev];
     });
-    return addedCount;
+
+    setClients((prev) => [...formattedList, ...prev]);
+    api.post('/clients/bulk', { clients: formattedList }).catch((err) => {
+      console.warn('[API] Error importando lote de clientes en backend:', err.message);
+    });
+    logAction('IMPORTACION_CLIENTES_LOTE', `Importados ${formattedList.length} clientes numerados secuencialmente.`);
+    return formattedList.length;
   };
 
   // --- OPERACIONES CATÁLOGO DE SERVICIOS ---
   const addService = (data) => {
     const nextNum = servicesCatalog.length + 1;
     const defaultCode = String(nextNum).padStart(4, '0');
+    const basePrice = parseFloat(data.precioUnitario) || 0.0;
+    const normas =
+      Array.isArray(data.normas) && data.normas.length > 0
+        ? data.normas.map((n) => fixGarbledAccents(String(n).trim())).filter(Boolean)
+        : [fixGarbledAccents(data.norma || 'ASTM / AASHTO')];
+    const preciosEscala =
+      Array.isArray(data.preciosEscala) && data.preciosEscala.length > 0
+        ? data.preciosEscala
+        : [{ min: 1, max: null, precio: basePrice, etiqueta: 'Tarifa única' }];
     const newService = {
       id: `SRV-CUSTOM-${Date.now().toString().slice(-4)}`,
       codigoEnsayo: formatServiceCode(data.codigoEnsayo || defaultCode, nextNum),
       nombre: fixGarbledAccents(data.nombre || ''),
       area: fixGarbledAccents(data.area || 'Suelos'),
-      norma: fixGarbledAccents(data.norma || 'ASTM / AASHTO'),
-      precioUnitario: parseFloat(data.precioUnitario) || 0.0,
+      norma: fixGarbledAccents(data.norma || normas.join(' / ')),
+      normas,
+      precioUnitario: basePrice,
+      preciosEscala,
       tiempoEntregaDias: parseInt(data.tiempoEntregaDias, 10) || 3,
       muestraRequerida: fixGarbledAccents(data.muestraRequerida || ''),
       descripcion: fixGarbledAccents(data.descripcion || ''),
     };
     setServicesCatalog((prev) => [newService, ...prev]);
+    api.post('/services-catalog', newService).catch((err) => {
+      console.warn('[API] Error guardando servicio:', err.message);
+    });
     logAction('CREAR_SERVICIO', `Añadido ensayo a catálogo: ${newService.nombre}`);
     return newService;
   };
@@ -1286,36 +1645,59 @@ export const AppProvider = ({ children }) => {
   const addMultipleServices = (servicesList) => {
     if (!Array.isArray(servicesList) || servicesList.length === 0) return 0;
     const currentLength = servicesCatalog.length;
-    const prepared = servicesList.map((s, idx) => ({
-      id: `SRV-CSV-${Date.now()}-${idx}`,
-      codigoEnsayo: formatServiceCode(s.codigoEnsayo, currentLength + idx + 1),
-      nombre: fixGarbledAccents(s.nombre || 'Ensayo Importado'),
-      area: fixGarbledAccents(s.area || 'Suelos'),
-      norma: fixGarbledAccents(s.norma || 'ASTM / AASHTO'),
-      precioUnitario: parseFloat(s.precioUnitario) || 0.0,
-      tiempoEntregaDias: parseInt(s.tiempoEntregaDias, 10) || 3,
-      muestraRequerida: fixGarbledAccents(s.muestraRequerida || ''),
-      descripcion: fixGarbledAccents(s.descripcion || ''),
-    }));
+    const prepared = servicesList.map((s, idx) => {
+      const basePrice = parseFloat(s.precioUnitario) || 0.0;
+      const normaStr = fixGarbledAccents(s.norma || 'ASTM / AASHTO');
+      const normas = Array.isArray(s.normas) && s.normas.length > 0 ? s.normas : [normaStr];
+      const preciosEscala =
+        Array.isArray(s.preciosEscala) && s.preciosEscala.length > 0
+          ? s.preciosEscala
+          : [{ min: 1, max: null, precio: basePrice, etiqueta: 'Tarifa única' }];
+      return {
+        id: `SRV-CSV-${Date.now()}-${idx}`,
+        codigoEnsayo: formatServiceCode(s.codigoEnsayo, currentLength + idx + 1),
+        nombre: fixGarbledAccents(s.nombre || 'Ensayo Importado'),
+        area: fixGarbledAccents(s.area || 'Suelos'),
+        norma: normaStr,
+        normas,
+        precioUnitario: basePrice,
+        preciosEscala,
+        tiempoEntregaDias: parseInt(s.tiempoEntregaDias, 10) || 3,
+        muestraRequerida: fixGarbledAccents(s.muestraRequerida || ''),
+        descripcion: fixGarbledAccents(s.descripcion || ''),
+      };
+    });
 
     setServicesCatalog((prev) => [...prepared, ...prev]);
+    api.post('/services-catalog/bulk', { services: prepared }).catch((err) => {
+      console.warn('[API] Error importando servicios:', err.message);
+    });
     logAction('IMPORTAR_SERVICIOS_LOTE', `Importados ${prepared.length} ensayo(s) al catálogo`);
     return prepared.length;
   };
 
   const updateService = (id, updatedFields) => {
     setServicesCatalog((prev) => prev.map((s) => (s.id === id ? { ...s, ...updatedFields } : s)));
+    api.put(`/services-catalog/${encodeURIComponent(id)}`, updatedFields).catch((err) => {
+      console.warn('[API] Error actualizando servicio:', err.message);
+    });
     logAction('ACTUALIZAR_SERVICIO', `Actualizado ensayo ${id}`);
   };
 
   const deleteService = (id) => {
     setServicesCatalog((prev) => prev.filter((s) => s.id !== id));
+    api.delete(`/services-catalog/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando servicio:', err.message);
+    });
     logAction('ELIMINAR_SERVICIO', `Eliminado ensayo ${id}`);
   };
 
   const deleteMultipleServices = (ids) => {
     if (!Array.isArray(ids) || ids.length === 0) return;
     setServicesCatalog((prev) => prev.filter((s) => !ids.includes(s.id)));
+    api.post('/services-catalog/bulk-delete', { ids }).catch((err) => {
+      console.warn('[API] Error eliminando servicios en lote:', err.message);
+    });
     logAction('ELIMINAR_SERVICIOS_LOTE', `Eliminados ${ids.length} ensayo(s) del catálogo`);
   };
 
@@ -1328,41 +1710,43 @@ export const AppProvider = ({ children }) => {
       precio: parseFloat(data.precio) || 0.0,
     };
     setMobilizationZones((prev) => [...prev, newZone]);
+    api.post('/mobilization-zones', newZone).catch((err) => {
+      console.warn('[API] Error guardando zona de movilización:', err.message);
+    });
     logAction('AGREGAR_ZONA_MOVILIZACION', `Añadida ubicación: ${newZone.lugar} (${newZone.zona}) - B/.${newZone.precio.toFixed(2)}`);
     return newZone;
   };
 
   const updateMobilizationZone = (id, updatedFields) => {
+    const existing = mobilizationZones.find((z) => z.id === id);
+    const payload = {
+      ...updatedFields,
+      zona: updatedFields.zona ? fixGarbledAccents(updatedFields.zona) : existing?.zona,
+      lugar: updatedFields.lugar ? fixGarbledAccents(updatedFields.lugar) : existing?.lugar,
+      precio: updatedFields.precio !== undefined ? parseFloat(updatedFields.precio) || 0 : existing?.precio,
+    };
     setMobilizationZones((prev) =>
       prev.map((z) =>
         z.id === id
           ? {
               ...z,
-              ...updatedFields,
-              zona: updatedFields.zona ? fixGarbledAccents(updatedFields.zona) : z.zona,
-              lugar: updatedFields.lugar ? fixGarbledAccents(updatedFields.lugar) : z.lugar,
-              precio: updatedFields.precio !== undefined ? parseFloat(updatedFields.precio) || 0 : z.precio,
+              ...payload,
             }
           : z
       )
     );
+    api.put(`/mobilization-zones/${encodeURIComponent(id)}`, payload).catch((err) => {
+      console.warn('[API] Error actualizando zona de movilización:', err.message);
+    });
     logAction('ACTUALIZAR_ZONA_MOVILIZACION', `Actualizada ubicación/zona ID: ${id}`);
   };
 
   const deleteMobilizationZone = (id) => {
     setMobilizationZones((prev) => prev.filter((z) => z.id !== id));
+    api.delete(`/mobilization-zones/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando zona de movilización:', err.message);
+    });
     logAction('ELIMINAR_ZONA_MOVILIZACION', `Eliminada ubicación/zona ID: ${id}`);
-  };
-
-  const resetMobilizationZones = () => {
-    const defaults = MOVILIZACION_ZONAS_CATALOG.map((m, idx) => ({
-      id: `MOB-ZONE-${idx + 1}`,
-      zona: m.zona,
-      lugar: m.lugar,
-      precio: Number(m.precio) || 0,
-    }));
-    setMobilizationZones(defaults);
-    logAction('RESTAURAR_ZONAS_MOVILIZACION', 'Restaurado tarifario oficial de movilización por defecto.');
   };
 
   // --- HELPER CONSECUTIVO COTIZACIONES (PREVIENE DUPLICIDAD) ---
@@ -1411,6 +1795,9 @@ export const AppProvider = ({ children }) => {
       ...data,
     };
     setQuotations((prev) => [newQuotation, ...prev]);
+    api.post('/quotations', newQuotation).catch((err) => {
+      console.warn('[API] Error guardando cotización:', err.message);
+    });
 
     // Auto-generar Pedido del Cliente (RA-LSMCH-037) correspondiente
     const newPedidoNum = getNextClientOrderNumber();
@@ -1442,6 +1829,9 @@ export const AppProvider = ({ children }) => {
       })),
     };
     setClientOrders((prev) => [autoPedido, ...prev]);
+    api.post('/client-orders', autoPedido).catch((err) => {
+      console.warn('[API] Error guardando pedido auto-generado:', err.message);
+    });
 
     logAction('CREAR_COTIZACION', `Creada cotización ${newQuotation.numeroCotizacion} y auto-generado Pedido ${autoPedido.numeroPedido}`);
     return newQuotation;
@@ -1449,11 +1839,17 @@ export const AppProvider = ({ children }) => {
 
   const updateQuotation = (id, updatedFields) => {
     setQuotations((prev) => prev.map((q) => (q.id === id ? { ...q, ...updatedFields } : q)));
+    api.put(`/quotations/${encodeURIComponent(id)}`, updatedFields).catch((err) => {
+      console.warn('[API] Error actualizando cotización:', err.message);
+    });
     logAction('ACTUALIZAR_COTIZACION', `Actualizada cotización ${id}`);
   };
 
   const deleteQuotation = (id) => {
     setQuotations((prev) => prev.filter((q) => q.id !== id));
+    api.delete(`/quotations/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando cotización:', err.message);
+    });
     logAction('ELIMINAR_COTIZACION', `Eliminada cotización ${id}`);
   };
 
@@ -1507,23 +1903,35 @@ export const AppProvider = ({ children }) => {
       ...data,
     };
     setClientOrders((prev) => [newOrder, ...prev]);
+    api.post('/client-orders', newOrder).catch((err) => {
+      console.warn('[API] Error guardando pedido de cliente:', err.message);
+    });
     logAction('CREAR_PEDIDO_CLIENTE', `Creado Pedido de Cliente ${newOrder.numeroPedido}`);
     return newOrder;
   };
 
   const updateClientOrder = (id, updatedFields) => {
     setClientOrders((prev) => prev.map((p) => (p.id === id ? { ...p, ...updatedFields } : p)));
+    api.put(`/client-orders/${encodeURIComponent(id)}`, updatedFields).catch((err) => {
+      console.warn('[API] Error actualizando pedido de cliente:', err.message);
+    });
     logAction('ACTUALIZAR_PEDIDO_CLIENTE', `Actualizado Pedido de Cliente ${id}`);
   };
 
   const deleteClientOrder = (id) => {
     setClientOrders((prev) => prev.filter((p) => p.id !== id));
+    api.delete(`/client-orders/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando pedido de cliente:', err.message);
+    });
     logAction('ELIMINAR_PEDIDO_CLIENTE', `Eliminado Pedido de Cliente ${id}`);
   };
 
   const deleteMultipleClientOrders = (ids) => {
     if (!Array.isArray(ids) || ids.length === 0) return;
     setClientOrders((prev) => prev.filter((p) => !ids.includes(p.id)));
+    api.post('/client-orders/bulk-delete', { ids }).catch((err) => {
+      console.warn('[API] Error eliminando pedidos en lote:', err.message);
+    });
     logAction('ELIMINAR_PEDIDOS_LOTE', `Eliminados ${ids.length} Pedidos de Clientes`);
   };
 
@@ -1651,17 +2059,26 @@ export const AppProvider = ({ children }) => {
       ...data,
     };
     setServiceOrders((prev) => [newOrder, ...prev]);
+    api.post('/service-orders', newOrder).catch((err) => {
+      console.warn('[API] Error guardando orden de servicio:', err.message);
+    });
     logAction('CREAR_ORDEN_SERVICIO', `Creada Orden de Servicio ${newOrder.numeroOrden} (Informe(s): ${newOrder.informeLsmch})`);
     return newOrder;
   };
 
   const updateServiceOrder = (id, updatedFields) => {
     setServiceOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...updatedFields } : o)));
+    api.put(`/service-orders/${encodeURIComponent(id)}`, updatedFields).catch((err) => {
+      console.warn('[API] Error actualizando orden de servicio:', err.message);
+    });
     logAction('ACTUALIZAR_ORDEN_SERVICIO', `Actualizada Orden de Servicio ${id}`);
   };
 
   const deleteServiceOrder = (id) => {
     setServiceOrders((prev) => prev.filter((o) => o.id !== id));
+    api.delete(`/service-orders/${encodeURIComponent(id)}`).catch((err) => {
+      console.warn('[API] Error eliminando orden de servicio:', err.message);
+    });
     logAction('ELIMINAR_ORDEN_SERVICIO', `Eliminada Orden de Servicio ${id}`);
   };
 
@@ -1712,6 +2129,12 @@ export const AppProvider = ({ children }) => {
 
     setServiceOrders((prev) => [newOrder, ...prev]);
     setQuotations((prev) => prev.map((item) => (item.id === quotationId ? { ...item, status: 'Aprobada' } : item)));
+    api.post('/service-orders', newOrder).catch((err) => {
+      console.warn('[API] Error guardando OS desde cotización:', err.message);
+    });
+    api.put(`/quotations/${encodeURIComponent(quotationId)}`, { status: 'Aprobada' }).catch((err) => {
+      console.warn('[API] Error actualizando estado de cotización:', err.message);
+    });
     logAction('CONVERTIR_COTIZACION_OS', `Generada Orden de Servicio ${newOrder.numeroOrden} desde ${q.numeroCotizacion} con informe ${newOrder.informeLsmch}`);
     return newOrder;
   };
@@ -1752,6 +2175,9 @@ export const AppProvider = ({ children }) => {
     };
 
     setClientOrders((prev) => [newOrder, ...prev]);
+    api.post('/client-orders', newOrder).catch((err) => {
+      console.warn('[API] Error guardando pedido desde cotización:', err.message);
+    });
     logAction('CONVERTIR_COTIZACION_PEDIDO', `Generado Pedido de Cliente ${newOrder.numeroPedido} desde ${q.numeroCotizacion}`);
     return newOrder;
   };
@@ -1786,7 +2212,7 @@ export const AppProvider = ({ children }) => {
       validezDias: 30,
       items: items,
       subtotal: 0,
-      itbmsAplica: true,
+      itbmsAplica: false,
       itbmsMonto: 0,
       total: 0,
       status: 'Borrador',
@@ -1796,28 +2222,63 @@ export const AppProvider = ({ children }) => {
 
     setClientOrders((prev) => prev.map((item) => item.id === pedidoId ? { ...item, pasaACotizacion: 'Sí', numeroCotizacion: numeroCotizacion } : item));
     setQuotations((prev) => [newQuotation, ...prev]);
+    api.put(`/client-orders/${encodeURIComponent(pedidoId)}`, { pasaACotizacion: 'Sí', numeroCotizacion }).catch((err) => {
+      console.warn('[API] Error actualizando pedido convertido:', err.message);
+    });
+    api.post('/quotations', newQuotation).catch((err) => {
+      console.warn('[API] Error guardando cotización desde pedido:', err.message);
+    });
     logAction('CONVERTIR_PEDIDO_COTIZACION', `Generada Cotización ${newQuotation.numeroCotizacion} desde Pedido ${p.numeroPedido}`);
     return newQuotation;
   };
 
+  // --- OPERACIONES DE COTIZADORES Y PERÍODOS DE ENTREGA ---
+  const addQuoter = (name) => {
+    const cleaned = fixGarbledAccents(String(name || '').trim());
+    if (!cleaned) return null;
+    if (quotersList.some((q) => q.toLowerCase() === cleaned.toLowerCase())) {
+      return quotersList.find((q) => q.toLowerCase() === cleaned.toLowerCase());
+    }
+    const updated = [...quotersList, cleaned];
+    setQuotersList(updated);
+    api.put('/app-settings/quoters', { value: updated }).catch((err) => {
+      console.warn('[API] Error guardando cotizadores:', err.message);
+    });
+    logAction('AGREGAR_COTIZADOR', `Registrado cotizador autorizado: ${cleaned}`);
+    return cleaned;
+  };
 
-  const resetToSeedData = () => {
-    setEquipments(INITIAL_EQUIPMENT);
-    setCalibrations(INITIAL_CALIBRATIONS);
-    setCalibrationReports(INITIAL_CALIBRATION_REPORTS);
-    setSgcDocuments(INITIAL_SGC_DOCUMENTS);
-    setAcquisitions(INITIAL_ACQUISITIONS);
-    setMaintenances(INITIAL_MAINTENANCES);
-    setVerificationsRt008(INITIAL_VERIFICATIONS_RT008);
-    setSamples(INITIAL_SAMPLES);
-    setClients(INITIAL_CLIENTS);
-    setServicesCatalog(INITIAL_SERVICES_CATALOG);
-    setQuotations(INITIAL_QUOTATIONS);
-    setServiceOrders(INITIAL_SERVICE_ORDERS);
-    setAuditLogs(INITIAL_AUDIT_LOGS);
-    resetMobilizationZones();
-    localStorage.clear();
-    logAction('REINICIAR_SISTEMA', 'Restablecidos los datos oficiales de la UTP LSMCH.');
+  const deleteQuoter = (name) => {
+    const updated = quotersList.filter((q) => q !== name);
+    setQuotersList(updated);
+    api.put('/app-settings/quoters', { value: updated }).catch((err) => {
+      console.warn('[API] Error eliminando cotizador:', err.message);
+    });
+    logAction('ELIMINAR_COTIZADOR', `Eliminado cotizador del listado: ${name}`);
+  };
+
+  const addDeliveryTime = (period) => {
+    const cleaned = fixGarbledAccents(String(period || '').trim());
+    if (!cleaned) return null;
+    if (deliveryTimesList.some((p) => p.toLowerCase() === cleaned.toLowerCase())) {
+      return deliveryTimesList.find((p) => p.toLowerCase() === cleaned.toLowerCase());
+    }
+    const updated = [...deliveryTimesList, cleaned];
+    setDeliveryTimesList(updated);
+    api.put('/app-settings/delivery_times', { value: updated }).catch((err) => {
+      console.warn('[API] Error guardando períodos de entrega:', err.message);
+    });
+    logAction('AGREGAR_PERIODO_ENTREGA', `Registrado período de entrega: ${cleaned}`);
+    return cleaned;
+  };
+
+  const deleteDeliveryTime = (period) => {
+    const updated = deliveryTimesList.filter((p) => p !== period);
+    setDeliveryTimesList(updated);
+    api.put('/app-settings/delivery_times', { value: updated }).catch((err) => {
+      console.warn('[API] Error eliminando período de entrega:', err.message);
+    });
+    logAction('ELIMINAR_PERIODO_ENTREGA', `Eliminado período de entrega: ${period}`);
   };
 
   return (
@@ -1841,7 +2302,6 @@ export const AppProvider = ({ children }) => {
         deleteSgcDocument,
         deleteMultipleSgcDocuments,
         addDocumentRevision,
-        resetSgcDocuments,
         importSgcDocuments,
         addCalibrationReport,
         updateCalibrationReport,
@@ -1860,7 +2320,6 @@ export const AppProvider = ({ children }) => {
         addMobilizationZone,
         updateMobilizationZone,
         deleteMobilizationZone,
-        resetMobilizationZones,
         auditLogs,
         currentRole,
         setCurrentRole,
@@ -1918,6 +2377,12 @@ export const AppProvider = ({ children }) => {
         addQuotation,
         updateQuotation,
         deleteQuotation,
+        quotersList,
+        addQuoter,
+        deleteQuoter,
+        deliveryTimesList,
+        addDeliveryTime,
+        deleteDeliveryTime,
         addServiceOrder,
         updateServiceOrder,
         deleteServiceOrder,
@@ -1925,7 +2390,6 @@ export const AppProvider = ({ children }) => {
         convertQuotationToClientOrder,
         convertClientOrderToQuotation,
         getNextReportNumber,
-        resetToSeedData,
         logAction,
       }}
     >

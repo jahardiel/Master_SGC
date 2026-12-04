@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
+import { OfficialPrintHeader } from './OfficialPrintHeader';
 import QRCode from 'qrcode';
 import {
   Printer,
@@ -1176,45 +1177,12 @@ export const EquipmentResume = () => {
             }}
           >
             {/* ENCABEZADO OFICIAL DE TABLA 3 COLUMNAS */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', border: '2px solid #000', marginBottom: '1px' }}>
-              <tbody>
-                <tr>
-                  <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <img src="/utp-logo.png" alt="UTP Logo" style={{ maxHeight: '55px', maxWidth: '100%', objectFit: 'contain' }} />
-                    <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.2rem', textTransform: 'uppercase' }}>
-                      UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
-                    </div>
-                  </td>
-                  <td style={{ width: '56%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <div style={{ fontSize: '0.95rem', fontWeight: 'bold', textTransform: 'uppercase' }}>
-                      LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-                    </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '0.1rem' }}>
-                      REGISTROS TÉCNICOS
-                    </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
-                      RT-LSMCH-001
-                    </div>
-                    <div style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>
-                      Revisión 01
-                    </div>
-                  </td>
-                  <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#b91c1c' }}>LSMCH</div>
-                    <div style={{ fontSize: '0.65rem', color: '#0369a1', fontWeight: 'bold' }}>Laboratorio de Suelos y Materiales</div>
-                    <div style={{ fontSize: '0.6rem', color: '#047857', fontWeight: 'bold' }}>Chiriquí</div>
-                    <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.2rem', borderTop: '1px solid #000', paddingTop: '0.2rem' }}>
-                      LABORATORIO DE SUELOS Y MATERIALES
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td colSpan="3" style={{ border: '1px solid #000', background: '#ffffff', textAlign: 'center', padding: '0.35rem', fontWeight: 'bold', fontSize: '0.9rem', textTransform: 'uppercase' }}>
-                    HOJA DE VIDA DE LOS EQUIPOS
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <OfficialPrintHeader
+              code="RT-LSMCH-001"
+              revision="Revisión 01"
+              title="HOJA DE VIDA DE LOS EQUIPOS"
+              marginBottom="1px"
+            />
 
             {/* 1. INFORMACIÓN GENERAL (COLOR CELESTE MUY CLARO) */}
             <div style={{ ...headerCelesteStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1398,45 +1366,12 @@ export const EquipmentResume = () => {
             <div style={{ pageBreakBefore: 'always', marginTop: '1.5rem' }} />
 
             {/* ENCABEZADO OFICIAL DE SEGUNDA PÁGINA */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', border: '2px solid #000', marginBottom: '1px' }}>
-              <tbody>
-                <tr>
-                  <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <img src="/utp-logo.png" alt="UTP Logo" style={{ maxHeight: '55px', maxWidth: '100%', objectFit: 'contain' }} />
-                    <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.2rem', textTransform: 'uppercase' }}>
-                      UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
-                    </div>
-                  </td>
-                  <td style={{ width: '56%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <div style={{ fontSize: '0.95rem', fontWeight: 'bold', textTransform: 'uppercase' }}>
-                      LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-                    </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '0.1rem' }}>
-                      REGISTROS TÉCNICOS
-                    </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
-                      RT-LSMCH-001
-                    </div>
-                    <div style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>
-                      Revisión 01
-                    </div>
-                  </td>
-                  <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#b91c1c' }}>LSMCH</div>
-                    <div style={{ fontSize: '0.65rem', color: '#0369a1', fontWeight: 'bold' }}>Laboratorio de Suelos y Materiales</div>
-                    <div style={{ fontSize: '0.6rem', color: '#047857', fontWeight: 'bold' }}>Chiriquí</div>
-                    <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.2rem', borderTop: '1px solid #000', paddingTop: '0.2rem' }}>
-                      LABORATORIO DE SUELOS Y MATERIALES
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td colSpan="3" style={{ border: '1px solid #000', background: '#ffffff', textAlign: 'center', padding: '0.35rem', fontWeight: 'bold', fontSize: '0.9rem', textTransform: 'uppercase' }}>
-                    HOJA DE VIDA DE LOS EQUIPOS
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <OfficialPrintHeader
+              code="RT-LSMCH-001"
+              revision="Revisión 01"
+              title="HOJA DE VIDA DE LOS EQUIPOS"
+              marginBottom="1px"
+            />
 
             {/* 2. DATOS METROLÓGICOS O DE FUNCIONAMIENTO (COLOR CELESTE CLARO) */}
             <div style={headerCelesteStyle}>
@@ -1575,45 +1510,12 @@ export const EquipmentResume = () => {
             <div style={{ pageBreakBefore: 'always', marginTop: '1.5rem' }} />
 
             {/* ENCABEZADO OFICIAL DE TERCERA PÁGINA */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', border: '2px solid #000', marginBottom: '1px' }}>
-              <tbody>
-                <tr>
-                  <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <img src="/utp-logo.png" alt="UTP Logo" style={{ maxHeight: '55px', maxWidth: '100%', objectFit: 'contain' }} />
-                    <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.2rem', textTransform: 'uppercase' }}>
-                      UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
-                    </div>
-                  </td>
-                  <td style={{ width: '56%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <div style={{ fontSize: '0.95rem', fontWeight: 'bold', textTransform: 'uppercase' }}>
-                      LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-                    </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '0.1rem' }}>
-                      REGISTROS TÉCNICOS
-                    </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
-                      RT-LSMCH-001
-                    </div>
-                    <div style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>
-                      Revisión 01
-                    </div>
-                  </td>
-                  <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#b91c1c' }}>LSMCH</div>
-                    <div style={{ fontSize: '0.65rem', color: '#0369a1', fontWeight: 'bold' }}>Laboratorio de Suelos y Materiales</div>
-                    <div style={{ fontSize: '0.6rem', color: '#047857', fontWeight: 'bold' }}>Chiriquí</div>
-                    <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.2rem', borderTop: '1px solid #000', paddingTop: '0.2rem' }}>
-                      LABORATORIO DE SUELOS Y MATERIALES
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td colSpan="3" style={{ border: '1px solid #000', background: '#ffffff', textAlign: 'center', padding: '0.35rem', fontWeight: 'bold', fontSize: '0.9rem', textTransform: 'uppercase' }}>
-                    HOJA DE VIDA DE LOS EQUIPOS
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <OfficialPrintHeader
+              code="RT-LSMCH-001"
+              revision="Revisión 01"
+              title="HOJA DE VIDA DE LOS EQUIPOS"
+              marginBottom="1px"
+            />
 
             {/* 3. RESULTADOS DEL TIPO DE OPERACIÓN REALIZADA AL EQUIPO (COLOR CELESTE CLARO) */}
             <div style={{ ...headerCelesteStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1721,45 +1623,12 @@ export const EquipmentResume = () => {
             <div style={{ pageBreakBefore: 'always', marginTop: '1.5rem' }} />
 
             {/* ENCABEZADO OFICIAL DE CUARTA PÁGINA */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', border: '2px solid #000', marginBottom: '1px' }}>
-              <tbody>
-                <tr>
-                  <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <img src="/utp-logo.png" alt="UTP Logo" style={{ maxHeight: '55px', maxWidth: '100%', objectFit: 'contain' }} />
-                    <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.2rem', textTransform: 'uppercase' }}>
-                      UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
-                    </div>
-                  </td>
-                  <td style={{ width: '56%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <div style={{ fontSize: '0.95rem', fontWeight: 'bold', textTransform: 'uppercase' }}>
-                      LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-                    </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '0.1rem' }}>
-                      REGISTROS TÉCNICOS
-                    </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
-                      RT-LSMCH-001
-                    </div>
-                    <div style={{ fontSize: '0.8rem', fontWeight: 'bold' }}>
-                      Revisión 01
-                    </div>
-                  </td>
-                  <td style={{ width: '22%', border: '1px solid #000', textAlign: 'center', padding: '0.4rem', verticalAlign: 'middle' }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#b91c1c' }}>LSMCH</div>
-                    <div style={{ fontSize: '0.65rem', color: '#0369a1', fontWeight: 'bold' }}>Laboratorio de Suelos y Materiales</div>
-                    <div style={{ fontSize: '0.6rem', color: '#047857', fontWeight: 'bold' }}>Chiriquí</div>
-                    <div style={{ fontSize: '0.65rem', fontWeight: 'bold', marginTop: '0.2rem', borderTop: '1px solid #000', paddingTop: '0.2rem' }}>
-                      LABORATORIO DE SUELOS Y MATERIALES
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td colSpan="3" style={{ border: '1px solid #000', background: '#ffffff', textAlign: 'center', padding: '0.35rem', fontWeight: 'bold', fontSize: '0.9rem', textTransform: 'uppercase' }}>
-                    HOJA DE VIDA DE LOS EQUIPOS
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <OfficialPrintHeader
+              code="RT-LSMCH-001"
+              revision="Revisión 01"
+              title="HOJA DE VIDA DE LOS EQUIPOS"
+              marginBottom="1px"
+            />
 
             {/* SECCIÓN OBSERVACIONES Y REPORTE DE DAÑOS */}
             <div style={{ border: '1px solid #000', padding: '0.6rem', fontSize: '0.78rem' }}>

@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Environment variables & backend artifacts
+.env
+backend/.env
+backend/node_modules
+backend/uploads/*
+!backend/uploads/.gitkeep
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

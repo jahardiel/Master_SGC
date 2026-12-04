@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { CATEGORIES } from '../data/initialData';
+import { OfficialPrintHeader } from './OfficialPrintHeader';
 import { ShoppingBag, Plus, GraduationCap, CheckCircle2, Edit, Trash2, FileText, Boxes, ShieldCheck } from 'lucide-react';
 
 export const AcquisitionModule = () => {
@@ -201,43 +202,12 @@ export const AcquisitionModule = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       {/* Membrete Oficial RT-LSMCH-006 */}
-      <div
-        className="glass-card"
-        style={{
-          padding: '1.25rem 1.5rem',
-          background: 'var(--bg-surface)',
-          border: '1.5px solid var(--border-color-highlight)',
-          display: 'grid',
-          gridTemplateColumns: '120px 1fr 220px',
-          alignItems: 'center',
-          gap: '1rem',
-        }}
-      >
-        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <img src="/utp-logo.png" alt="UTP Logo" style={{ height: '44px', width: 'auto', objectFit: 'contain' }} />
-          <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-muted)', marginTop: '2px', textTransform: 'uppercase' }}>UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</div>
-        </div>
-
-        <div style={{ textAlign: 'center', borderLeft: '1px solid var(--border-color)', borderRight: '1px solid var(--border-color)', padding: '0 1rem' }}>
-          <h2 style={{ fontSize: '1.05rem', margin: 0, color: 'var(--text-primary)' }}>
-            LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-          </h2>
-          <div style={{ fontSize: '0.82rem', color: 'var(--accent)', fontWeight: 700, marginTop: '2px' }}>
-            REGISTROS TÉCNICOS — RT-LSMCH-006 (Revisión 01)
-          </div>
-          <h1 style={{ fontSize: '1.05rem', margin: '0.4rem 0 0 0', textTransform: 'uppercase', color: 'var(--text-primary)' }}>
-            REGISTRO DE ADQUISICIÓN, INSPECCIÓN, EVALUACIÓN Y ALMACENAJE DE EQUIPOS DE MEDICIÓN, AUXILIARES Y DE CAMPO
-          </h1>
-        </div>
-
-        <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <div><strong>REVISIÓN:</strong> 01</div>
-          <div><strong>GENERADO POR:</strong> LICDO. JUAN QUIEL</div>
-          <div><strong>REVISADO POR:</strong> ING. AMIR ATENCIO</div>
-          <div><strong>APROBADO POR:</strong> ING. AMIR ATENCIO</div>
-          <div><strong>FECHA APROBACIÓN:</strong> 2023-01-05</div>
-        </div>
-      </div>
+      <OfficialPrintHeader
+        code="RT-LSMCH-006"
+        revision="Revisión 01"
+        title="REGISTRO DE ADQUISICIÓN, INSPECCIÓN, EVALUACIÓN Y ALMACENAJE DE EQUIPOS DE MEDICIÓN, AUXILIARES Y DE CAMPO"
+        marginBottom="0"
+      />
 
       {/* Acciones */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

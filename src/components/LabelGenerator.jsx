@@ -102,11 +102,11 @@ const SingleLabelLSMCH = ({ equipment }) => {
           background: '#f8fafc',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <img src="/utp-logo.png" alt="UTP Logo" style={{ height: '30px', width: 'auto', objectFit: 'contain' }} />
-          <div>
-            <div style={{ fontSize: '0.68rem', fontWeight: 'bold', lineHeight: '1.1' }}>LSMCH</div>
-            <div style={{ fontSize: '0.58rem', color: '#555' }}>Suelos y Materiales</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+          <img src="/utp-logo.png" alt="UTP Logo" style={{ height: '44px', width: 'auto', objectFit: 'contain' }} />
+          <div style={{ textAlign: 'center' }}>
+            <img src="/lsmch-logo.png" alt="LSMCH Logo" style={{ height: '34px', width: 'auto', objectFit: 'contain', display: 'block', margin: '0 auto' }} />
+            <div style={{ fontSize: '0.46rem', fontWeight: 'bold', lineHeight: '1.05', textTransform: 'uppercase' }}>LABORATORIO DE SUELOS Y MATERIALES</div>
           </div>
         </div>
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import * as XLSX from 'xlsx';
 import { SgcDocumentViewer } from './SgcDocumentViewer';
+import { OfficialPrintHeader } from './OfficialPrintHeader';
 import { SgcCsvImportModal } from './SgcCsvImportModal';
 import {
   FileText,
@@ -73,7 +74,6 @@ export const SgcDocumentsModule = () => {
     deleteSgcDocument,
     deleteMultipleSgcDocuments,
     addDocumentRevision,
-    resetSgcDocuments,
     importSgcDocuments,
     currentRole = { canEdit: true },
     setActiveSystemModule,
@@ -1892,52 +1892,12 @@ export const SgcDocumentsModule = () => {
             </div>
 
             {/* ENCABEZADO INSTITUCIONAL EXACTO SEGÚN DG-LSMCH-019 REVISIÓN 02 */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', border: '2px solid #000', marginBottom: '0.2rem' }}>
-              <tbody>
-                <tr>
-                  {/* Columna Izquierda: Logo UTP */}
-                  <td style={{ width: '22%', border: '1.5px solid #000', textAlign: 'center', padding: '0.5rem', verticalAlign: 'middle' }}>
-                    <img src="/utp-logo.png" alt="UTP Logo" style={{ maxHeight: '55px', maxWidth: '100%', objectFit: 'contain' }} />
-                    <div style={{ fontSize: '0.62rem', fontWeight: 'bold', marginTop: '0.2rem', textTransform: 'uppercase', color: '#000' }}>
-                      UNIVERSIDAD TECNOLÓGICA DE PANAMA
-                    </div>
-                  </td>
-
-                  {/* Columna Centro: Título Institucional y Código */}
-                  <td style={{ width: '56%', border: '1.5px solid #000', textAlign: 'center', padding: '0.5rem', verticalAlign: 'middle' }}>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 'bold', textTransform: 'uppercase', color: '#000' }}>
-                      LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-                    </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '0.15rem', color: '#000' }}>
-                      DOCUMENTOS DE GESTIÓN
-                    </div>
-                    <div style={{ fontSize: '0.95rem', fontWeight: 'bold', marginTop: '0.1rem', color: '#000' }}>
-                      DG-LSMCH-019
-                    </div>
-                    <div style={{ fontSize: '0.85rem', fontWeight: 'bold', marginTop: '0.1rem', color: '#000' }}>
-                      Revisión 02
-                    </div>
-                  </td>
-
-                  {/* Columna Derecha: Logo LSMCH */}
-                  <td style={{ width: '22%', border: '1.5px solid #000', textAlign: 'center', padding: '0.5rem', verticalAlign: 'middle' }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.15rem', color: '#b91c1c' }}>LSMCH</div>
-                    <div style={{ fontSize: '0.62rem', color: '#0369a1', fontWeight: 'bold' }}>Laboratorio de Suelos y Materiales</div>
-                    <div style={{ fontSize: '0.58rem', color: '#047857', fontWeight: 'bold' }}>Chiriquí</div>
-                    <div style={{ fontSize: '0.62rem', fontWeight: 'bold', marginTop: '0.2rem', borderTop: '1px solid #000', paddingTop: '0.2rem', color: '#000' }}>
-                      LABORATORIO DE SUELOS Y MATERIALES
-                    </div>
-                  </td>
-                </tr>
-
-                {/* Título de la tabla */}
-                <tr>
-                  <td colSpan="3" style={{ border: '1.5px solid #000', background: '#f3f4f6', textAlign: 'center', padding: '0.45rem', fontWeight: 'bold', fontSize: '0.95rem', textTransform: 'uppercase', color: '#000', letterSpacing: '0.04em' }}>
-                    LISTA MAESTRA DE DOCUMENTOS Y REGISTROS INTERNOS DEL LSMCH
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <OfficialPrintHeader
+              code="DG-LSMCH-019"
+              revision="Revisión 02"
+              title="LISTA MAESTRA DE DOCUMENTOS Y REGISTROS INTERNOS DEL LSMCH"
+              marginBottom="0.2rem"
+            />
 
             {/* TABLA OFICIAL CON LAS 10 COLUMNAS DE LA NORMA */}
             <table style={{ width: '100%', borderCollapse: 'collapse', border: '1.5px solid #000', fontSize: '0.72rem', marginBottom: '1rem' }}>

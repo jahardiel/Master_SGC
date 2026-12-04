@@ -30,8 +30,7 @@ class ErrorBoundary extends Component {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
   }
 
-  handleReset = () => {
-    localStorage.clear();
+  handleReload = () => {
     window.location.reload();
   };
 
@@ -44,29 +43,29 @@ class ErrorBoundary extends Component {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#0b0f19',
-          color: '#f1f5f9',
+          backgroundColor: '#f8fafc',
+          color: '#0f172a',
           padding: '2rem',
           fontFamily: 'system-ui, sans-serif'
         }}>
           <div style={{
             maxWidth: '520px',
-            backgroundColor: 'rgba(18, 26, 43, 0.95)',
+            backgroundColor: '#ffffff',
             padding: '2rem',
             borderRadius: '16px',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
+            border: '1px solid rgba(2, 132, 199, 0.25)',
             textAlign: 'center',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)'
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.08)'
           }}>
-            <h3 style={{ color: '#38bdf8', marginTop: 0, fontSize: '1.2rem' }}>🧪 LSMCH - Notificación del Sistema</h3>
-            <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.5 }}>
-              Se detectó una actualización o inconsistencia en la memoria local del navegador. Haz clic a continuación para restaurar el sistema oficialmente.
+            <h3 style={{ color: '#0284c7', marginTop: 0, fontSize: '1.2rem' }}>🧪 LSMCH - Notificación del Sistema</h3>
+            <p style={{ color: '#475569', fontSize: '0.9rem', lineHeight: 1.5 }}>
+              Se produjo un error inesperado al mostrar esta vista. Tus datos en la base de datos están seguros; haz clic abajo para recargar la página.
             </p>
             <pre style={{
-              backgroundColor: '#1a263e',
+              backgroundColor: '#fef2f2',
               padding: '0.75rem',
               borderRadius: '8px',
-              color: '#ef4444',
+              color: '#dc2626',
               fontSize: '0.78rem',
               overflowX: 'auto',
               textAlign: 'left'
@@ -74,7 +73,7 @@ class ErrorBoundary extends Component {
               {this.state.error?.toString()}
             </pre>
             <button
-              onClick={this.handleReset}
+              onClick={this.handleReload}
               style={{
                 marginTop: '1.25rem',
                 backgroundColor: '#0284c7',
@@ -86,7 +85,7 @@ class ErrorBoundary extends Component {
                 cursor: 'pointer'
               }}
             >
-              🔄 Restablecer Sistema LSMCH UTP
+              🔄 Recargar Página
             </button>
           </div>
         </div>

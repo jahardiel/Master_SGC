@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import { OfficialPrintHeader } from './OfficialPrintHeader';
 import {
   ShieldCheck,
   Plus,
@@ -218,7 +219,7 @@ export const VerificationModule = () => {
         }}
       >
         <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <img src="/utp-logo.png" alt="UTP Logo" style={{ height: '44px', width: 'auto', objectFit: 'contain' }} />
+          <img src="/utp-logo.png" alt="UTP Logo" style={{ height: '66px', width: 'auto', maxWidth: '100%', objectFit: 'contain', display: 'block', margin: '0 auto' }} />
           <div style={{ fontSize: '0.62rem', fontWeight: 700, color: 'var(--text-muted)', marginTop: '2px', textTransform: 'uppercase' }}>UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</div>
         </div>
 
@@ -234,9 +235,12 @@ export const VerificationModule = () => {
           </h1>
         </div>
 
-        <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <div><strong>DOC:</strong> RT-LSMCH-008</div>
-          <div><strong>REVISIÓN:</strong> 01</div>
+        <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', textAlign: 'center' }}>
+          <img src="/lsmch-logo.png" alt="Logo LSMCH" style={{ width: '100%', maxHeight: '56px', height: 'auto', objectFit: 'contain', display: 'block', margin: '0 auto' }} />
+          <div style={{ fontSize: '0.58rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', lineHeight: '1.1', marginBottom: '2px' }}>
+            LABORATORIO DE SUELOS Y MATERIALES
+          </div>
+          <div><strong>DOC:</strong> RT-LSMCH-008 | <strong>REV:</strong> 01</div>
           <div><strong>VERIFICADO POR:</strong> LICDO. JUAN QUIEL</div>
           <div><strong>REVISADO POR:</strong> ING. AMIR ATENCIO</div>
         </div>
@@ -292,11 +296,10 @@ export const VerificationModule = () => {
                   <td style={{ fontSize: '0.75rem', fontFamily: 'monospace' }}>{ver.ordenCompraNo}</td>
                   <td>
                     <span
-                      className={`badge ${
-                        ver.dictamen === 'Aprobado para Uso' ? 'badge-vigente' :
+                      className={`badge ${ver.dictamen === 'Aprobado para Uso' ? 'badge-vigente' :
                         ver.dictamen === 'Aprobado con restricciones' ? 'badge-proximo' :
-                        'badge-vencido'
-                      }`}
+                          'badge-vencido'
+                        }`}
                     >
                       {ver.dictamen}
                     </span>
@@ -679,56 +682,12 @@ export const VerificationModule = () => {
             {/* DOCUMENTO IMPRIMIBLE SEGÚN FORMATO DE IMAGEN UTP LSMCH */}
             <div className="print-only-container print-page" style={{ color: '#000000', background: '#ffffff' }}>
               {/* Encabezado Oficial UTP - LSMCH */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '120px 1fr 140px',
-                  border: '2px solid #000000',
-                  textAlign: 'center',
-                  alignItems: 'center',
-                  marginBottom: '1rem',
-                  fontSize: '0.75rem',
-                }}
-              >
-                <div style={{ padding: '0.5rem', borderRight: '1px solid #000000', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <img src="/utp-logo.png" alt="UTP Logo" style={{ height: '48px', width: 'auto', objectFit: 'contain' }} />
-                  <div style={{ fontSize: '0.6rem', fontWeight: 'bold', marginTop: '2px', textTransform: 'uppercase' }}>UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</div>
-                </div>
-
-                <div style={{ padding: '0.5rem', borderRight: '1px solid #000000' }}>
-                  <h3 style={{ fontSize: '1rem', margin: 0, fontWeight: 'bold', textTransform: 'uppercase' }}>
-                    LABORATORIO DE SUELOS Y MATERIALES DE CHIRIQUÍ
-                  </h3>
-                  <h4 style={{ fontSize: '0.88rem', margin: '0.2rem 0', fontWeight: 'bold' }}>
-                    REGISTROS TÉCNICOS
-                  </h4>
-                  <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#000000' }}>
-                    RT-LSMCH-008
-                  </div>
-                </div>
-
-                <div style={{ padding: '0.5rem', fontSize: '0.65rem', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#0284c7' }}>LSMCH</div>
-                  <div style={{ fontSize: '0.62rem', color: '#334155' }}>LABORATORIO DE SUELOS Y MATERIALES</div>
-                </div>
-              </div>
-
-              {/* Título Formato */}
-              <h2
-                style={{
-                  textAlign: 'center',
-                  fontSize: '0.95rem',
-                  textTransform: 'uppercase',
-                  marginBottom: '1rem',
-                  border: '1.5px solid #000000',
-                  padding: '0.4rem',
-                  background: '#f8fafc',
-                  fontWeight: 800,
-                  letterSpacing: '0.02em',
-                }}
-              >
-                VERIFICACIÓN DE LOS EQUIPOS, INSUMOS O HERRAMIENTAS ADQUIRIDAS MEDIANTE COMPRA
-              </h2>
+              <OfficialPrintHeader
+                code="RT-LSMCH-008"
+                revision="Revisión 01"
+                title="VERIFICACIÓN DE LOS EQUIPOS, INSUMOS O HERRAMIENTAS ADQUIRIDAS MEDIANTE COMPRA"
+                marginBottom="1rem"
+              />
 
               {/* Sección 1: Datos de Adquisición (Grid Oficial) */}
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.78rem', marginBottom: '1rem' }} border="1" cellPadding="4">

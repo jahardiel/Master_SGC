@@ -2,15 +2,12 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { ROLES, CALIBRATION_STATUS } from '../data/initialData';
 import {
-  Sun,
-  Moon,
   Bell,
   Search,
   Shield,
   QrCode,
   AlertTriangle,
   XCircle,
-  Database,
   GraduationCap,
   Layers,
   FlaskConical,
@@ -22,14 +19,11 @@ export const Navbar = ({ onOpenQRScanner }) => {
     setActiveSystemModule,
     currentRole,
     setCurrentRole,
-    theme,
-    setTheme,
     equipments,
     calibrations,
     acquisitions,
     setActiveModule,
     setSelectedEquipmentForResume,
-    resetToSeedData,
   } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -317,28 +311,6 @@ export const Navbar = ({ onOpenQRScanner }) => {
             <option value="CONSULTA">👁️ Consulta / Solo Lectura</option>
           </select>
         </div>
-
-        {/* Toggle Tema */}
-        <button
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="btn btn-secondary"
-          style={{ borderRadius: '50%', padding: '0.6rem' }}
-        >
-          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
-
-        {/* Reset Data */}
-        <button
-          onClick={() => {
-            if (window.confirm('¿Restablecer los formatos oficiales de la UTP LSMCH a los datos semilla?')) {
-              resetToSeedData();
-            }
-          }}
-          className="btn btn-secondary"
-          style={{ fontSize: '0.8rem', padding: '0.4rem 0.75rem' }}
-        >
-          <Database size={14} /> Reset UTP
-        </button>
       </div>
     </header>
   );
