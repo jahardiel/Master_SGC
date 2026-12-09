@@ -25,7 +25,8 @@ export const OfficialPrintHeader = ({
   customCenterLines = null,
   marginBottom = '0.5rem',
 }) => {
-  const resolvedCategory = category || getCategoryFromCode(code);
+  const isWorksheet = getCategoryFromCode(code) === CATEGORY_BY_PREFIX.HC;
+  const resolvedCategory = category || (isWorksheet ? 'HOJA DE CÁLCULO' : getCategoryFromCode(code));
 
   return (
     <table
@@ -41,7 +42,7 @@ export const OfficialPrintHeader = ({
     >
       <tbody>
         <tr>
-          {/* Columna Izquierda: Logo UTP */}
+          {/* Columna izquierda */}
           <td
             style={{
               width: '22%',
@@ -52,8 +53,8 @@ export const OfficialPrintHeader = ({
             }}
           >
             <img
-              src="/utp-logo.png"
-              alt="Logo UTP"
+              src={isWorksheet ? '/lsmch-logo.png' : '/utp-logo.png'}
+              alt={isWorksheet ? 'Logo LSMCH' : 'Logo UTP'}
               style={{
                 height: '72px',
                 width: 'auto',
@@ -72,7 +73,7 @@ export const OfficialPrintHeader = ({
                 color: '#000',
               }}
             >
-              UNIVERSIDAD TECNOLÓGICA DE PANAMÁ
+              {isWorksheet ? 'LABORATORIO DE SUELOS Y MATERIALES' : 'UNIVERSIDAD TECNOLÓGICA DE PANAMÁ'}
             </div>
           </td>
 
@@ -196,7 +197,7 @@ export const OfficialPrintHeader = ({
             )}
           </td>
 
-          {/* Columna Derecha: Logo LSMCH */}
+          {/* Columna derecha */}
           <td
             style={{
               width: '22%',
@@ -207,8 +208,8 @@ export const OfficialPrintHeader = ({
             }}
           >
             <img
-              src="/lsmch-logo.png"
-              alt="Logo LSMCH"
+              src={isWorksheet ? '/utp-logo.png' : '/lsmch-logo.png'}
+              alt={isWorksheet ? 'Logo UTP' : 'Logo LSMCH'}
               style={{
                 width: '100%',
                 maxHeight: '68px',
@@ -227,7 +228,7 @@ export const OfficialPrintHeader = ({
                 color: '#000',
               }}
             >
-              LABORATORIO DE SUELOS Y MATERIALES
+              {isWorksheet ? 'UNIVERSIDAD TECNOLÓGICA DE PANAMÁ' : 'LABORATORIO DE SUELOS Y MATERIALES'}
             </div>
           </td>
         </tr>

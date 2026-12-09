@@ -1,3 +1,4 @@
+import { formatLabNumber, formatFixedNumber } from '../data/labNumbers';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import * as XLSX from 'xlsx';
@@ -167,8 +168,8 @@ export const SgcDocumentsModule = () => {
 
     const formatBytes = (bytes) => {
       if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      if (bytes < 1024 * 1024) return `${formatFixedNumber(bytes / 1024, 1)} KB`;
+      return `${formatFixedNumber(bytes / (1024 * 1024), 1)} MB`;
     };
 
     const nameLower = file.name.toLowerCase();
@@ -617,7 +618,7 @@ export const SgcDocumentsModule = () => {
             <BookOpen size={24} />
           </div>
           <div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 900, color: 'var(--text-primary)' }}>{totalDocs}</div>
+            <div style={{ fontSize: '1.45rem', fontWeight: 900, color: 'var(--text-primary)' }}>{formatLabNumber(totalDocs, 0)}</div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Total Registros SGC</div>
           </div>
         </div>
@@ -637,7 +638,7 @@ export const SgcDocumentsModule = () => {
             <Clock size={24} />
           </div>
           <div>
-            <div style={{ fontSize: '1.45rem', fontWeight: 900, color: 'var(--text-primary)' }}>{pendientesDocs}</div>
+            <div style={{ fontSize: '1.45rem', fontWeight: 900, color: 'var(--text-primary)' }}>{formatLabNumber(pendientesDocs, 0)}</div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Pendiente Aprob. (PA)</div>
           </div>
         </div>
@@ -675,7 +676,7 @@ export const SgcDocumentsModule = () => {
           className={`btn ${activeTab === 'ALL' ? 'btn-primary' : 'btn-secondary'}`}
           style={{ fontSize: '0.82rem', padding: '0.5rem 0.9rem', fontWeight: 700 }}
         >
-          Todos ({sgcDocuments.length})
+          Todos ({formatLabNumber(sgcDocuments.length, 0)})
         </button>
 
         {Object.entries(activeTypes).map(([typeKey, typeMeta]) => {
@@ -698,7 +699,7 @@ export const SgcDocumentsModule = () => {
                 color: isActive ? undefined : typeMeta.color,
               }}
             >
-              {typeKey} &bull; {typeMeta.label} ({count})
+              {typeKey} &bull; {typeMeta.label} ({formatLabNumber(count, 0)})
             </button>
           );
         })}
@@ -812,7 +813,7 @@ export const SgcDocumentsModule = () => {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem' }}>
               <AlertOctagon size={16} color="#ef4444" />
-              <strong>{selectedIds.length} documento(s) seleccionado(s)</strong>
+              <strong>{formatLabNumber(selectedIds.length, 0)} documento(s) seleccionado(s)</strong>
             </div>
 
             <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -821,7 +822,7 @@ export const SgcDocumentsModule = () => {
               </button>
               {currentRole.canEdit && (
                 <button onClick={handleDeleteSelected} className="btn btn-danger" style={{ fontSize: '0.78rem', padding: '0.25rem 0.75rem', fontWeight: 700 }}>
-                  <Trash2 size={13} /> Eliminar Seleccionados ({selectedIds.length})
+                  <Trash2 size={13} /> Eliminar Seleccionados ({formatLabNumber(selectedIds.length, 0)})
                 </button>
               )}
             </div>
@@ -1108,7 +1109,7 @@ export const SgcDocumentsModule = () => {
             </button>
 
             <span style={{ fontSize: '0.85rem', padding: '0 0.5rem', fontWeight: 700 }}>
-              Página {effectiveCurrentPage} de {totalPages}
+              Página {effectiveCurrentPage} de {formatLabNumber(totalPages, 0)}
             </span>
 
             <button

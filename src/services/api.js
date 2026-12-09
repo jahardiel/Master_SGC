@@ -29,7 +29,7 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  get: (path) => request(path, { method: 'GET' }),
+  get: (path, options) => request(path, { ...options, method: 'GET' }),
   post: (path, data) =>
     request(path, {
       method: 'POST',

@@ -22,6 +22,7 @@ import {
   clientOrdersRouter,
   serviceOrdersRouter,
   samplesRouter,
+  labAssaysRouter,
 } from './routes/phase2.routes.js';
 
 const app = express();
@@ -74,6 +75,7 @@ app.use('/api/quotations', quotationsRouter);
 app.use('/api/client-orders', clientOrdersRouter);
 app.use('/api/service-orders', serviceOrdersRouter);
 app.use('/api/samples', samplesRouter);
+app.use('/api/lab-assays', labAssaysRouter);
 app.use('/api/app-settings', appSettingsRouter);
 
 // Manejo centralizado de errores

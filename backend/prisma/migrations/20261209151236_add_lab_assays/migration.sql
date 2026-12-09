@@ -1,0 +1,30 @@
+-- CreateTable
+CREATE TABLE "lab_assays" (
+    "id" TEXT NOT NULL,
+    "codigo_registro" TEXT,
+    "seccion" TEXT NOT NULL,
+    "tipo_ensayo" TEXT NOT NULL,
+    "plantilla_key" TEXT,
+    "norma" TEXT,
+    "formato_sgc" TEXT,
+    "orden_servicio_id" TEXT,
+    "numero_orden" TEXT,
+    "muestra_id" TEXT,
+    "codigo_muestra" TEXT,
+    "cliente" TEXT,
+    "proyecto" TEXT,
+    "ubicacion" TEXT,
+    "fecha_ensayo" TEXT,
+    "edad_dias" INTEGER,
+    "responsable" TEXT,
+    "equipo_utilizado" TEXT,
+    "estado" TEXT DEFAULT 'En Proceso',
+    "datos_entrada" JSONB,
+    "resultados" JSONB,
+    "observaciones" TEXT,
+    "aprobado_por" TEXT,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "lab_assays_pkey" PRIMARY KEY ("id")
+);

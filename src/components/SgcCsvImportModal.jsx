@@ -1,3 +1,4 @@
+import { formatLabNumber } from '../data/labNumbers';
 import React, { useState, useRef } from 'react';
 import * as XLSX from 'xlsx';
 import {
@@ -695,7 +696,7 @@ export const SgcCsvImportModal = ({ isOpen, onClose, onImport, activeTypes = {} 
                     <CheckCircle2 size={22} color="#10b981" />
                     <div>
                       <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#f8fafc' }}>
-                        {parsedDocuments.length} Documentos Detectados
+                        {formatLabNumber(parsedDocuments.length, 0)} Documentos Detectados
                       </span>
                       <span style={{ fontSize: '0.78rem', color: '#94a3b8', marginLeft: '0.5rem' }}>
                         (Listos para incorporar al SGC)
@@ -720,7 +721,7 @@ export const SgcCsvImportModal = ({ isOpen, onClose, onImport, activeTypes = {} 
                             border: `1px solid ${meta.color || '#0284c7'}50`,
                           }}
                         >
-                          {catKey}: {count}
+                          {catKey}: {formatLabNumber(count, 0)}
                         </span>
                       );
                     })}
@@ -805,7 +806,7 @@ export const SgcCsvImportModal = ({ isOpen, onClose, onImport, activeTypes = {} 
               <div>
                 <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#38bdf8', marginBottom: '0.5rem', display: 'flex', justifyContent: 'space-between' }}>
                   <span>Vista Previa de Filas a Importar (Primeros registros):</span>
-                  <span style={{ color: '#94a3b8' }}>Mostrando {Math.min(parsedDocuments.length, 8)} de {parsedDocuments.length}</span>
+                  <span style={{ color: '#94a3b8' }}>Mostrando {Math.min(parsedDocuments.length, 8)} de {formatLabNumber(parsedDocuments.length, 0)}</span>
                 </div>
 
                 <div
@@ -901,7 +902,7 @@ export const SgcCsvImportModal = ({ isOpen, onClose, onImport, activeTypes = {} 
                 cursor: parsedDocuments.length === 0 || isParsing ? 'not-allowed' : 'pointer',
               }}
             >
-              <CheckCircle2 size={16} /> Confirmar e Importar {parsedDocuments.length} Documentos
+              <CheckCircle2 size={16} /> Confirmar e Importar {formatLabNumber(parsedDocuments.length, 0)} Documentos
             </button>
           </div>
         </div>

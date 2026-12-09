@@ -1,0 +1,54 @@
+.block-worksheet-print { display: none; }
+
+@media print {
+  body:has(.block-worksheet-print) { min-height: 0; }
+  body:has(.block-worksheet-print) #root { display: none !important; }
+
+  .block-worksheet-print {
+    display: block;
+    color: #111;
+    font: 8pt/1.2 Arial, sans-serif;
+  }
+
+  .block-worksheet-print * { font-family: inherit; overflow-wrap: anywhere; }
+
+  .block-worksheet-print > fieldset {
+    display: block !important;
+    padding: 2mm !important;
+    border: 0;
+  }
+
+  .block-worksheet-print p { margin: 0.9mm 0; }
+  .block-worksheet-print h4 { margin: 1.8mm 0 0.8mm; font-size: 9pt; }
+  .block-worksheet-print section { break-inside: avoid; }
+  .block-worksheet-print .table-responsive { width: 100%; overflow: visible; }
+
+  .block-worksheet-print .custom-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: inherit;
+  }
+
+  .block-worksheet-print .custom-table :is(th, td) {
+    min-width: 0;
+    white-space: normal;
+    padding: 0.7mm 0.4mm;
+    border: 1px solid #777;
+    color: #111;
+    text-align: center;
+  }
+
+  .block-worksheet-print .custom-table th:first-child { width: 17%; }
+
+  .block-worksheet-print-metadata {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8mm 1.5mm;
+    margin: 1mm 0;
+  }
+
+  .block-worksheet-print-metadata > div { border: 1px solid #aaa; padding: 0.7mm; break-inside: avoid; }
+  .block-worksheet-print-metadata dt { font-weight: bold; }
+}

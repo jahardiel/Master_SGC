@@ -1,3 +1,4 @@
+import { formatLabNumber } from '../data/labNumbers';
 import React, { useState, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { CATEGORIES, CATEGORY_PREFIXES, EQUIPMENT_STATUS } from '../data/initialData';
@@ -736,7 +737,7 @@ export const InventoryModule = () => {
                 className={`btn ${activeTab === cat ? 'btn-primary' : 'btn-secondary'}`}
                 style={{ borderRadius: '50px', fontSize: '0.85rem', fontWeight: 600 }}
               >
-                {cat} <span style={{ opacity: 0.85, fontWeight: 700 }}>[{prefixCode}]</span> ({equipments.filter((e) => e.category === cat).length})
+                {cat} <span style={{ opacity: 0.85, fontWeight: 700 }}>[{prefixCode}]</span> ({formatLabNumber(equipments.filter((e) => e.category === cat).length, 0)})
               </button>
             );
           })}
@@ -831,7 +832,7 @@ export const InventoryModule = () => {
             <option value={25}>25 registros</option>
             <option value={50}>50 registros</option>
             <option value={100}>100 registros</option>
-            <option value="ALL">Mostrar Todos ({totalItems})</option>
+            <option value="ALL">Mostrar Todos ({formatLabNumber(totalItems, 0)})</option>
           </select>
         </div>
       </div>
@@ -855,7 +856,7 @@ export const InventoryModule = () => {
             <AlertOctagon style={{ color: 'var(--status-vencido)' }} size={22} />
             <div>
               <strong style={{ fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                {selectedIds.length} {selectedIds.length === 1 ? 'equipo seleccionado' : 'equipos seleccionados'}
+                {formatLabNumber(selectedIds.length, 0)} {selectedIds.length === 1 ? 'equipo seleccionado' : 'equipos seleccionados'}
               </strong>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                 Puedes eliminar la selección actual o desmarcar la casilla.
@@ -879,7 +880,7 @@ export const InventoryModule = () => {
                 style={{ fontSize: '0.85rem', padding: '0.45rem 0.85rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}
                 title="Pasar equipos seleccionados al Programa de Calibración DT-LSMCH-008"
               >
-                <Award size={16} /> Vincular a Programa de Calibración ({selectedIds.length})
+                <Award size={16} /> Vincular a Programa de Calibración ({formatLabNumber(selectedIds.length, 0)})
               </button>
             )}
 
@@ -889,7 +890,7 @@ export const InventoryModule = () => {
                 className="btn btn-danger"
                 style={{ fontSize: '0.88rem', padding: '0.5rem 1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
               >
-                <Trash2 size={16} /> Eliminar Seleccionados ({selectedIds.length})
+                <Trash2 size={16} /> Eliminar Seleccionados ({formatLabNumber(selectedIds.length, 0)})
               </button>
             ) : (
               <span style={{ fontSize: '0.78rem', color: 'var(--status-proximo)', background: 'var(--bg-input)', padding: '0.4rem 0.6rem', borderRadius: '4px' }}>
@@ -1059,7 +1060,7 @@ export const InventoryModule = () => {
         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
           {totalItems > 0 ? (
             <>
-              Mostrando <strong>{startIndex + 1}</strong> a <strong>{endIndex}</strong> de <strong>{totalItems}</strong> registros
+              Mostrando <strong>{formatLabNumber(startIndex + 1, 0)}</strong> a <strong>{formatLabNumber(endIndex, 0)}</strong> de <strong>{formatLabNumber(totalItems, 0)}</strong> registros
               {activeTab !== 'ALL' && <span> en <strong>{activeTab}</strong></span>}
             </>
           ) : (
@@ -1090,7 +1091,7 @@ export const InventoryModule = () => {
             </button>
 
             <span style={{ fontSize: '0.88rem', fontWeight: 700, margin: '0 0.75rem', color: 'var(--accent)', background: 'var(--bg-input)', padding: '0.35rem 0.85rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)' }}>
-              Página {validCurrentPage} de {totalPages}
+              Página {formatLabNumber(validCurrentPage, 0)} de {formatLabNumber(totalPages, 0)}
             </span>
 
             <button
@@ -1126,7 +1127,7 @@ export const InventoryModule = () => {
                   <FileSpreadsheet /> Importador Integral con Prefijos Oficiales UTP LSMCH
                 </h3>
                 <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: 0 }}>
-                  Archivo: <strong>{importFileName}</strong> ({importPreview.length} registros)
+                  Archivo: <strong>{importFileName}</strong> ({formatLabNumber(importPreview.length, 0)} registros)
                 </p>
               </div>
 

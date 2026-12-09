@@ -1,3 +1,4 @@
+import { formatLabNumber } from '../data/labNumbers';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { CATEGORIES, ROLES } from '../data/initialData';
@@ -68,7 +69,7 @@ export const AdminModule = () => {
           className={`btn ${activeTab === 'audit' ? 'btn-primary' : 'btn-secondary'}`}
           style={{ borderRadius: '50px' }}
         >
-          <History size={16} /> Registro de Auditoría ({auditLogs.length})
+          <History size={16} /> Registro de Auditoría ({formatLabNumber(auditLogs.length, 0)})
         </button>
 
         <button

@@ -1,3 +1,4 @@
+import { formatLabNumber, formatFixedNumber } from '../data/labNumbers';
 import React, { useState, useId } from 'react';
 import { useApp } from '../context/AppContext';
 import { OfficialPrintHeader } from './OfficialPrintHeader';
@@ -137,8 +138,8 @@ export const CalibrationReportsModule = () => {
 
     const formatBytes = (bytes) => {
       if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      if (bytes < 1024 * 1024) return `${formatFixedNumber(bytes / 1024, 1)} KB`;
+      return `${formatFixedNumber(bytes / (1024 * 1024), 1)} MB`;
     };
 
     const reader = new FileReader();
@@ -490,7 +491,7 @@ export const CalibrationReportsModule = () => {
               className={`btn ${filterRevisionStatus === 'ALL' ? 'btn-primary' : 'btn-secondary'}`}
               style={{ borderRadius: '50px', fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
             >
-              Todos ({calibrationReports.length})
+              Todos ({formatLabNumber(calibrationReports.length, 0)})
             </button>
             <button
               onClick={() => {
@@ -500,7 +501,7 @@ export const CalibrationReportsModule = () => {
               className={`btn ${filterRevisionStatus === 'Aceptado' ? 'btn-primary' : 'btn-secondary'}`}
               style={{ borderRadius: '50px', fontSize: '0.8rem', padding: '0.35rem 0.75rem', borderColor: 'var(--status-vigente)' }}
             >
-              <CheckCircle2 size={14} style={{ color: 'var(--status-vigente)' }} /> Aceptados ({calibrationReports.filter((r) => r.revisionRt056?.estadoRevision === 'Aceptado').length})
+              <CheckCircle2 size={14} style={{ color: 'var(--status-vigente)' }} /> Aceptados ({formatLabNumber(calibrationReports.filter((r) => r.revisionRt056?.estadoRevision === 'Aceptado').length, 0)})
             </button>
             <button
               onClick={() => {
@@ -510,7 +511,7 @@ export const CalibrationReportsModule = () => {
               className={`btn ${filterRevisionStatus === 'Pendiente' ? 'btn-primary' : 'btn-secondary'}`}
               style={{ borderRadius: '50px', fontSize: '0.8rem', padding: '0.35rem 0.75rem', borderColor: 'var(--status-proximo)' }}
             >
-              <AlertTriangle size={14} style={{ color: 'var(--status-proximo)' }} /> Pendientes ({calibrationReports.filter((r) => r.revisionRt056?.estadoRevision === 'Pendiente').length})
+              <AlertTriangle size={14} style={{ color: 'var(--status-proximo)' }} /> Pendientes ({formatLabNumber(calibrationReports.filter((r) => r.revisionRt056?.estadoRevision === 'Pendiente').length, 0)})
             </button>
           </div>
         </div>
@@ -534,7 +535,7 @@ export const CalibrationReportsModule = () => {
               <option value={10}>10 renglones</option>
               <option value={20}>20 renglones</option>
               <option value={50}>50 renglones</option>
-              <option value="ALL">Mostrar Todos ({totalItems})</option>
+              <option value="ALL">Mostrar Todos ({formatLabNumber(totalItems, 0)})</option>
             </select>
           </div>
 
@@ -569,7 +570,7 @@ export const CalibrationReportsModule = () => {
             <AlertOctagon style={{ color: 'var(--status-vencido)' }} size={22} />
             <div>
               <strong style={{ fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                {selectedIds.length} {selectedIds.length === 1 ? 'certificado seleccionado' : 'certificados seleccionados'}
+                {formatLabNumber(selectedIds.length, 0)} {selectedIds.length === 1 ? 'certificado seleccionado' : 'certificados seleccionados'}
               </strong>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                 Puedes eliminar los certificados seleccionados o desmarcar la selección actual.
@@ -592,7 +593,7 @@ export const CalibrationReportsModule = () => {
                 className="btn btn-danger"
                 style={{ fontSize: '0.88rem', padding: '0.5rem 1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700 }}
               >
-                <Trash2 size={16} /> Eliminar Seleccionados ({selectedIds.length})
+                <Trash2 size={16} /> Eliminar Seleccionados ({formatLabNumber(selectedIds.length, 0)})
               </button>
             ) : (
               <span style={{ fontSize: '0.78rem', color: 'var(--status-proximo)', background: 'var(--bg-input)', padding: '0.4rem 0.6rem', borderRadius: '4px' }}>
@@ -822,7 +823,7 @@ export const CalibrationReportsModule = () => {
         <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
           {totalItems > 0 ? (
             <>
-              Mostrando <strong>{startIndex + 1}</strong> a <strong>{endIndex}</strong> de <strong>{totalItems}</strong> certificados registrados
+              Mostrando <strong>{formatLabNumber(startIndex + 1, 0)}</strong> a <strong>{formatLabNumber(endIndex, 0)}</strong> de <strong>{formatLabNumber(totalItems, 0)}</strong> certificados registrados
             </>
           ) : (
             'Sin registros que mostrar'

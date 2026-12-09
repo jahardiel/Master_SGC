@@ -1,3 +1,4 @@
+import { formatLabNumber } from '../data/labNumbers';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { OfficialPrintHeader } from './OfficialPrintHeader';
@@ -204,27 +205,27 @@ export const SampleTraceabilityModule = () => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
           <div style={{ background: 'var(--bg-input)', padding: '0.85rem 1rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>TOTAL REGISTRADAS</div>
-            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.2rem' }}>{samples.length}</div>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: '0.2rem' }}>{formatLabNumber(samples.length, 0)}</div>
           </div>
 
           <div style={{ background: 'var(--bg-input)', padding: '0.85rem 1rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
             <div style={{ fontSize: '0.75rem', color: '#f59e0b', fontWeight: 600 }}>EN ENSAYO</div>
             <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#f59e0b', marginTop: '0.2rem' }}>
-              {samples.filter((s) => s.status === 'En Ensayo').length}
+              {formatLabNumber(samples.filter((s) => s.status === 'En Ensayo').length, 0)}
             </div>
           </div>
 
           <div style={{ background: 'var(--bg-input)', padding: '0.85rem 1rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
             <div style={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 600 }}>COMPLETADAS / EMITIDAS</div>
             <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#10b981', marginTop: '0.2rem' }}>
-              {samples.filter((s) => s.status === 'Completada' || s.status === 'Entregada').length}
+              {formatLabNumber(samples.filter((s) => s.status === 'Completada' || s.status === 'Entregada').length, 0)}
             </div>
           </div>
 
           <div style={{ background: 'var(--bg-input)', padding: '0.85rem 1rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
             <div style={{ fontSize: '0.75rem', color: '#3b82f6', fontWeight: 600 }}>RECIBIDAS RECIENTES</div>
             <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#3b82f6', marginTop: '0.2rem' }}>
-              {samples.filter((s) => s.status === 'Recibida').length}
+              {formatLabNumber(samples.filter((s) => s.status === 'Recibida').length, 0)}
             </div>
           </div>
         </div>
@@ -271,7 +272,7 @@ export const SampleTraceabilityModule = () => {
         {/* TABLA PRINCIPAL DE MUESTRAS */}
         <div className="glass-card" style={{ padding: '1.25rem' }}>
           <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Layers size={18} color="#10b981" /> REGISTROS DE MUESTRAS EN LABORATORIO ({filteredSamples.length})
+            <Layers size={18} color="#10b981" /> REGISTROS DE MUESTRAS EN LABORATORIO ({formatLabNumber(filteredSamples.length, 0)})
           </h3>
 
           <div style={{ overflowX: 'auto' }}>
@@ -511,7 +512,7 @@ export const SampleTraceabilityModule = () => {
               </tr>
               <tr>
                 <td style={{ border: '1px solid #000', padding: '0.4rem', fontWeight: 'bold', background: '#f8fafc' }}>TIPO MATERIAL:</td>
-                <td style={{ border: '1px solid #000', padding: '0.4rem' }}>{selectedSample.tipoMaterial} ({selectedSample.cantidad})</td>
+                <td style={{ border: '1px solid #000', padding: '0.4rem' }}>{selectedSample.tipoMaterial} ({formatLabNumber(selectedSample.cantidad, 0)})</td>
                 <td style={{ border: '1px solid #000', padding: '0.4rem', fontWeight: 'bold', background: '#f8fafc' }}>UBICACIÓN EN LAB:</td>
                 <td style={{ border: '1px solid #000', padding: '0.4rem' }}>{selectedSample.ubicacionLab}</td>
               </tr>

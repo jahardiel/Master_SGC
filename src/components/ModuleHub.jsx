@@ -1,3 +1,4 @@
+import { formatLabNumber } from '../data/labNumbers';
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import {
@@ -97,7 +98,7 @@ export const ModuleHub = () => {
             <Boxes size={24} />
           </div>
           <div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>{totalEquipments}</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>{formatLabNumber(totalEquipments, 0)}</div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Equipos en Inventario</div>
           </div>
         </div>
@@ -107,7 +108,7 @@ export const ModuleHub = () => {
             <Activity size={24} />
           </div>
           <div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>{expiredCalibrations}</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>{formatLabNumber(expiredCalibrations, 0)}</div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Calibraciones Vencidas</div>
           </div>
         </div>
@@ -127,7 +128,7 @@ export const ModuleHub = () => {
             <FlaskConical size={24} />
           </div>
           <div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>{totalSamples}</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>{formatLabNumber(totalSamples, 0)}</div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Total Muestras Registradas</div>
           </div>
         </div>
@@ -137,7 +138,7 @@ export const ModuleHub = () => {
             <BookOpen size={24} />
           </div>
           <div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>{sgcDocuments.length}</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)' }}>{formatLabNumber(sgcDocuments.length, 0)}</div>
             <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Lista Maestra SGC (DG-019)</div>
           </div>
         </div>
@@ -196,7 +197,7 @@ export const ModuleHub = () => {
                     <Users size={22} />
                   </div>
                   <span className="badge" style={{ fontSize: '0.7rem', background: 'rgba(168, 85, 247, 0.15)', color: '#a855f7', borderColor: 'rgba(168, 85, 247, 0.3)' }}>
-                    👥 {clients.length} Clientes
+                    👥 {formatLabNumber(clients.length, 0)} Clientes
                   </span>
                 </div>
                 <h4 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 0.3rem 0', color: 'var(--text-primary)' }}>
@@ -234,7 +235,7 @@ export const ModuleHub = () => {
                     <FileSpreadsheet size={22} />
                   </div>
                   <span className="badge" style={{ fontSize: '0.7rem', background: 'rgba(99, 102, 241, 0.15)', color: '#6366f1', borderColor: 'rgba(99, 102, 241, 0.3)' }}>
-                    🧪 {servicesCatalog.length} Ensayos
+                    🧪 {formatLabNumber(servicesCatalog.length, 0)} Ensayos
                   </span>
                 </div>
                 <h4 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 0.3rem 0', color: 'var(--text-primary)' }}>
@@ -272,7 +273,7 @@ export const ModuleHub = () => {
                     <ShoppingBag size={22} />
                   </div>
                   <span className="badge" style={{ fontSize: '0.7rem', background: 'rgba(236, 72, 153, 0.15)', color: '#ec4899', borderColor: 'rgba(236, 72, 153, 0.3)' }}>
-                    🛍️ {clientOrders.length} Pedidos
+                    🛍️ {formatLabNumber(clientOrders.length, 0)} Pedidos
                   </span>
                 </div>
                 <h4 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 0.3rem 0', color: 'var(--text-primary)' }}>
@@ -310,7 +311,7 @@ export const ModuleHub = () => {
                     <Receipt size={22} />
                   </div>
                   <span className="badge" style={{ fontSize: '0.7rem', background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
-                    📄 {quotations.length} Cotizaciones
+                    📄 {formatLabNumber(quotations.length, 0)} Cotizaciones
                   </span>
                 </div>
                 <h4 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 0.3rem 0', color: 'var(--text-primary)' }}>
@@ -348,7 +349,7 @@ export const ModuleHub = () => {
                     <Clipboard size={22} />
                   </div>
                   <span className="badge" style={{ fontSize: '0.7rem', background: 'rgba(2, 132, 199, 0.15)', color: '#0284c7', borderColor: 'rgba(2, 132, 199, 0.3)' }}>
-                    📋 {serviceOrders.length} Órdenes OS
+                    📋 {formatLabNumber(serviceOrders.length, 0)} Órdenes OS
                   </span>
                 </div>
                 <h4 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 0.3rem 0', color: 'var(--text-primary)' }}>
@@ -368,6 +369,14 @@ export const ModuleHub = () => {
             </div>
           </div>
         </div>
+
+        <section className="glass-card assays-hub-card" style={{ padding: '1.5rem' }}>
+          <h2>ENSAYOS</h2>
+          <p>Registros de las unidades de Concreto y Geotecnia.</p>
+          <button type="button" className="btn assays-nav-item" onClick={() => setActiveSystemModule('lab-assays')}>
+            Abrir ENSAYOS
+          </button>
+        </section>
 
         {/* MÓDULOS TÉCNICOS DEL LABORATORIO */}
         <div>
@@ -487,7 +496,7 @@ export const ModuleHub = () => {
                 className="btn btn-primary"
                 style={{ width: '100%', padding: '0.85rem', background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)' }}
               >
-                Ingresar a Documentos SGC ({sgcDocuments.length}) <ArrowRight size={18} />
+                Ingresar a Documentos SGC ({formatLabNumber(sgcDocuments.length, 0)}) <ArrowRight size={18} />
               </button>
             </div>
 

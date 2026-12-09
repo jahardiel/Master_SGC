@@ -1,3 +1,4 @@
+import { formatLabNumber } from '../data/labNumbers';
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import { OfficialPrintHeader } from './OfficialPrintHeader';
@@ -757,7 +758,7 @@ export const EquipmentResume = () => {
               style={{ borderColor: '#0284c7', color: '#0284c7', fontWeight: 700, background: 'rgba(2, 132, 199, 0.08)' }}
               title={`Imprimir todas las Hojas de Vida del grupo ${selectedCategoryTab} (${categoryEquipments.length} equipos)`}
             >
-              <Printer size={16} /> 📚 Imprimir Grupo [{selectedCategoryTab === 'ALL' ? 'TODOS' : selectedCategoryTab}] ({categoryEquipments.length} Equipos)
+              <Printer size={16} /> 📚 Imprimir Grupo [{selectedCategoryTab === 'ALL' ? 'TODOS' : selectedCategoryTab}] ({formatLabNumber(categoryEquipments.length, 0)} Equipos)
             </button>
           </div>
         </div>
@@ -773,7 +774,7 @@ export const EquipmentResume = () => {
               style={{ fontSize: '0.78rem', padding: '0.4rem 0.8rem' }}
               onClick={() => handleSelectCategoryTab('ALL')}
             >
-              TODOS LOS EQUIPOS ({equipments.length})
+              TODOS LOS EQUIPOS ({formatLabNumber(equipments.length, 0)})
             </button>
 
             <button
@@ -781,7 +782,7 @@ export const EquipmentResume = () => {
               style={{ fontSize: '0.78rem', padding: '0.4rem 0.8rem' }}
               onClick={() => handleSelectCategoryTab('EM')}
             >
-              📊 MEDICIÓN (EM) ({equipments.filter((e) => getCategoryKey(e) === 'EM').length})
+              📊 MEDICIÓN (EM) ({formatLabNumber(equipments.filter((e) => getCategoryKey(e) === 'EM').length, 0)})
             </button>
 
             <button
@@ -789,7 +790,7 @@ export const EquipmentResume = () => {
               style={{ fontSize: '0.78rem', padding: '0.4rem 0.8rem' }}
               onClick={() => handleSelectCategoryTab('EA')}
             >
-              🛠️ AUXILIARES / CAMPO (EA) ({equipments.filter((e) => getCategoryKey(e) === 'EA').length})
+              🛠️ AUXILIARES / CAMPO (EA) ({formatLabNumber(equipments.filter((e) => getCategoryKey(e) === 'EA').length, 0)})
             </button>
 
             <button
@@ -797,7 +798,7 @@ export const EquipmentResume = () => {
               style={{ fontSize: '0.78rem', padding: '0.4rem 0.8rem' }}
               onClick={() => handleSelectCategoryTab('CR')}
             >
-              🧪 CRISTALERÍA (CR) ({equipments.filter((e) => getCategoryKey(e) === 'CR').length})
+              🧪 CRISTALERÍA (CR) ({formatLabNumber(equipments.filter((e) => getCategoryKey(e) === 'CR').length, 0)})
             </button>
 
             <button
@@ -805,7 +806,7 @@ export const EquipmentResume = () => {
               style={{ fontSize: '0.78rem', padding: '0.4rem 0.8rem' }}
               onClick={() => handleSelectCategoryTab('HE')}
             >
-              🔧 HERRAMIENTAS (HE) ({equipments.filter((e) => getCategoryKey(e) === 'HE').length})
+              🔧 HERRAMIENTAS (HE) ({formatLabNumber(equipments.filter((e) => getCategoryKey(e) === 'HE').length, 0)})
             </button>
           </div>
         </div>
@@ -880,10 +881,10 @@ export const EquipmentResume = () => {
           <span><strong>Grupo Actual:</strong> <span style={{ color: 'var(--accent)', fontWeight: 700 }}>{getCategoryLabel(categoryAbbr())}</span></span>
           <span><strong>Código Base:</strong> <span style={{ color: 'var(--primary)', fontFamily: 'monospace' }}>{eqCode}</span></span>
           <span><strong>Adquisición (RT-006):</strong> {matchingAcquisition ? '🟢 Vinculada' : '⚪ No registrada'}</span>
-          <span><strong>Verificaciones (RT-008):</strong> {matchingVerifications.length} registro(s)</span>
-          <span><strong>Calibraciones (DT-008):</strong> {matchingCalibrations.length} registro(s)</span>
-          <span><strong>Mantenimientos:</strong> {matchingMaintenances.length} registro(s)</span>
-          <span><strong>Certificados RT-056:</strong> {matchingCalibrationReports.length} registro(s)</span>
+          <span><strong>Verificaciones (RT-008):</strong> {formatLabNumber(matchingVerifications.length, 0)} registro(s)</span>
+          <span><strong>Calibraciones (DT-008):</strong> {formatLabNumber(matchingCalibrations.length, 0)} registro(s)</span>
+          <span><strong>Mantenimientos:</strong> {formatLabNumber(matchingMaintenances.length, 0)} registro(s)</span>
+          <span><strong>Certificados RT-056:</strong> {formatLabNumber(matchingCalibrationReports.length, 0)} registro(s)</span>
         </div>
 
         {/* TARJETA DE CERTIFICADO DE CALIBRACIÓN ACTIVO VINCULADO */}

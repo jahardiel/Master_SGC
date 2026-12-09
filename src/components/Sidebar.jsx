@@ -1,3 +1,4 @@
+import { formatLabNumber } from '../data/labNumbers';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import {
@@ -196,7 +197,7 @@ export const Sidebar = () => {
                 }}
                 title={`${expiredCount} calibraciones vencidas`}
               >
-                {expiredCount} !
+                {formatLabNumber(expiredCount, 0)} !
               </span>
             )}
             <span
@@ -286,8 +287,10 @@ export const Sidebar = () => {
             if (activeSystemModule !== 'clients-services') {
               setActiveSystemModule('clients-services');
               if (!activeClientsTab) setActiveClientsTab('clients');
+              setIsAdminOpen(true);
+            } else {
+              setIsAdminOpen(!isAdminOpen);
             }
-            setIsAdminOpen(!isAdminOpen);
           }}
           style={{
             display: 'flex',
@@ -393,7 +396,7 @@ export const Sidebar = () => {
             fontWeight: 800,
           }}
         >
-          {sgcDocuments.length}
+          {formatLabNumber(sgcDocuments.length, 0)}
         </span>
       </button>
     );
@@ -414,6 +417,18 @@ export const Sidebar = () => {
         </button>
       </div>
 
+      {renderAdminGroup()}
+
+      <button
+        type="button"
+        onClick={() => setActiveSystemModule('lab-assays')}
+        className="sidebar-nav-item assays-nav-item"
+        aria-current={activeSystemModule === 'lab-assays' ? 'page' : undefined}
+        style={{ marginBottom: '0.75rem' }}
+      >
+        <span>ENSAYOS</span>
+      </button>
+
       {/* TÍTULO DE MÓDULO ACTIVO */}
       <div style={{ marginBottom: '0.75rem', paddingLeft: '0.5rem' }}>
         <p style={{ fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.05em', fontWeight: 700 }}>
@@ -425,6 +440,8 @@ export const Sidebar = () => {
             ? '🏛️ MÓDULO ADMINISTRATIVO'
             : activeSystemModule === 'sgc-documents'
             ? '📑 DOCUMENTOS DEL SGC'
+            : activeSystemModule === 'lab-assays'
+            ? 'MÓDULO DE ENSAYOS'
             : 'SISTEMA CENTRAL LSMCH'}
         </p>
       </div>
@@ -439,7 +456,6 @@ export const Sidebar = () => {
               OTROS MÓDULOS DEL SISTEMA
             </p>
             {renderEquipmentsGroup()}
-            {renderAdminGroup()}
             <button
               onClick={() => setActiveSystemModule('samples')}
               className="sidebar-nav-item"
@@ -455,8 +471,6 @@ export const Sidebar = () => {
       {/* MENÚ SI ESTAMOS EN MÓDULO ADMINISTRATIVO */}
       {activeSystemModule === 'clients-services' && (
         <>
-          {renderAdminGroup()}
-
           <div style={{ marginTop: '0.5rem', borderTop: '1px solid var(--border-color)', paddingTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
             <p style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.05em', fontWeight: 700, paddingLeft: '0.5rem', marginBottom: '0.2rem' }}>
               OTROS MÓDULOS DEL SISTEMA
@@ -485,7 +499,6 @@ export const Sidebar = () => {
               MÓDULOS ADICIONALES
             </p>
             {renderSgcDocumentsButton()}
-            {renderAdminGroup()}
             <button
               onClick={() => setActiveSystemModule('samples')}
               className="sidebar-nav-item"
@@ -521,7 +534,6 @@ export const Sidebar = () => {
             </p>
             {renderSgcDocumentsButton()}
             {renderEquipmentsGroup()}
-            {renderAdminGroup()}
           </div>
         </>
       )}
@@ -534,8 +546,6 @@ export const Sidebar = () => {
           </p>
           {renderSgcDocumentsButton()}
           {renderEquipmentsGroup()}
-          {renderAdminGroup()}
-
           <button
             onClick={() => setActiveSystemModule('samples')}
             className="sidebar-nav-item"

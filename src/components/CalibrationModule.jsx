@@ -1,3 +1,5 @@
+import { formatLabNumber } from '../data/labNumbers';
+import { LabNumberInput } from './LabNumberInput';
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { CALIBRATION_STATUS } from '../data/initialData';
@@ -204,7 +206,7 @@ export const CalibrationModule = ({ defaultTab = 'program' }) => {
                 className={`btn ${filterStatus === 'ALL' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{ borderRadius: '50px' }}
               >
-                Todos ({calibrations.length})
+                Todos ({formatLabNumber(calibrations.length, 0)})
               </button>
 
               <button
@@ -213,7 +215,7 @@ export const CalibrationModule = ({ defaultTab = 'program' }) => {
                 style={{ borderRadius: '50px', borderColor: 'var(--status-vigente)' }}
               >
                 <CheckCircle2 size={16} style={{ color: 'var(--status-vigente)' }} /> Vigentes (
-                {calibrations.filter((c) => c.status === CALIBRATION_STATUS.VIGENTE).length})
+                {formatLabNumber(calibrations.filter((c) => c.status === CALIBRATION_STATUS.VIGENTE).length, 0)})
               </button>
 
               <button
@@ -222,7 +224,7 @@ export const CalibrationModule = ({ defaultTab = 'program' }) => {
                 style={{ borderRadius: '50px', borderColor: 'var(--status-proximo)' }}
               >
                 <AlertTriangle size={16} style={{ color: 'var(--status-proximo)' }} /> Próximos (
-                {calibrations.filter((c) => c.status === CALIBRATION_STATUS.PROXIMO).length})
+                {formatLabNumber(calibrations.filter((c) => c.status === CALIBRATION_STATUS.PROXIMO).length, 0)})
               </button>
 
               <button
@@ -231,7 +233,7 @@ export const CalibrationModule = ({ defaultTab = 'program' }) => {
                 style={{ borderRadius: '50px', borderColor: 'var(--status-vencido)' }}
               >
                 <XCircle size={16} style={{ color: 'var(--status-vencido)' }} /> Vencidos (
-                {calibrations.filter((c) => c.status === CALIBRATION_STATUS.VENCIDO).length})
+                {formatLabNumber(calibrations.filter((c) => c.status === CALIBRATION_STATUS.VENCIDO).length, 0)})
               </button>
             </div>
 
@@ -407,11 +409,10 @@ export const CalibrationModule = ({ defaultTab = 'program' }) => {
 
                     <div className="form-group">
                       <label className="form-label">Frecuencia (Meses)</label>
-                      <input
-                        type="number"
-                        className="form-input"
+                      <LabNumberInput
+                        canonical integer
                         value={formData.frequencyMonths}
-                        onChange={(e) => handleDateOrFreqChange(formData.date, parseInt(e.target.value) || 12)}
+                        onChange={(value) => handleDateOrFreqChange(formData.date, parseInt(value) || 12)}
                       />
                     </div>
 

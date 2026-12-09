@@ -1,3 +1,4 @@
+import { formatLabNumber, formatFixedNumber } from '../data/labNumbers';
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import { CATEGORIES, EQUIPMENT_STATUS, CALIBRATION_STATUS } from '../data/initialData';
@@ -107,7 +108,7 @@ export const Dashboard = () => {
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Total Inventariado</span>
             <Boxes size={22} style={{ color: 'var(--accent)' }} />
           </div>
-          <div style={{ fontSize: '2.2rem', fontWeight: 800 }}>{totalEquipments}</div>
+          <div style={{ fontSize: '2.2rem', fontWeight: 800 }}>{formatLabNumber(totalEquipments, 0)}</div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
             Equipos, instrumentos y cristalería
           </div>
@@ -119,9 +120,9 @@ export const Dashboard = () => {
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Operativos</span>
             <CheckCircle2 size={22} style={{ color: 'var(--status-vigente)' }} />
           </div>
-          <div style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--status-vigente)' }}>{operativos}</div>
+          <div style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--status-vigente)' }}>{formatLabNumber(operativos, 0)}</div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
-            {((operativos / (totalEquipments || 1)) * 100).toFixed(0)}% del parque metrológico
+            {formatFixedNumber((operativos / (totalEquipments || 1)) * 100, 0)}% del parque metrológico
           </div>
         </div>
 
@@ -132,7 +133,7 @@ export const Dashboard = () => {
             <AlertTriangle size={22} style={{ color: 'var(--status-proximo)' }} />
           </div>
           <div style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--status-proximo)' }}>
-            {upcomingCalibrations.length}
+            {formatLabNumber(upcomingCalibrations.length, 0)}
           </div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
             Vencimiento en los próximos 30 días
@@ -146,7 +147,7 @@ export const Dashboard = () => {
             <XCircle size={22} style={{ color: 'var(--status-vencido)' }} />
           </div>
           <div style={{ fontSize: '2.2rem', fontWeight: 800, color: 'var(--status-vencido)' }}>
-            {expiredCalibrations.length}
+            {formatLabNumber(expiredCalibrations.length, 0)}
           </div>
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
             Requieren recalibración inmediata
@@ -275,7 +276,7 @@ export const Dashboard = () => {
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', fontSize: '0.9rem', fontWeight: 600 }}>
                     <span>{cat}</span>
                     <span style={{ color: 'var(--text-secondary)' }}>
-                      {count} equipos ({percent}%)
+                      {formatLabNumber(count, 0)} equipos ({percent}%)
                     </span>
                   </div>
                   <div style={{ width: '100%', height: '10px', background: 'var(--bg-input)', borderRadius: '5px', overflow: 'hidden' }}>

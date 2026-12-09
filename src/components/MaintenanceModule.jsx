@@ -1,3 +1,4 @@
+import { formatLabNumber } from '../data/labNumbers';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Wrench, Plus, CheckCircle2, Clock, DollarSign, FileText, Edit, Trash2 } from 'lucide-react';
@@ -132,7 +133,7 @@ export const MaintenanceModule = () => {
           className={`btn ${filterType === 'ALL' ? 'btn-primary' : 'btn-secondary'}`}
           style={{ borderRadius: '50px' }}
         >
-          Todos ({maintenances.length})
+          Todos ({formatLabNumber(maintenances.length, 0)})
         </button>
 
         <button
@@ -140,7 +141,7 @@ export const MaintenanceModule = () => {
           className={`btn ${filterType === 'Preventivo' ? 'btn-primary' : 'btn-secondary'}`}
           style={{ borderRadius: '50px' }}
         >
-          Preventivos ({maintenances.filter((m) => m.type === 'Preventivo').length})
+          Preventivos ({formatLabNumber(maintenances.filter((m) => m.type === 'Preventivo').length, 0)})
         </button>
 
         <button
@@ -148,7 +149,7 @@ export const MaintenanceModule = () => {
           className={`btn ${filterType === 'Correctivo' ? 'btn-primary' : 'btn-secondary'}`}
           style={{ borderRadius: '50px' }}
         >
-          Correctivos ({maintenances.filter((m) => m.type === 'Correctivo').length})
+          Correctivos ({formatLabNumber(maintenances.filter((m) => m.type === 'Correctivo').length, 0)})
         </button>
       </div>
 

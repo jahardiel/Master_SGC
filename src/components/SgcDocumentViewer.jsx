@@ -1,3 +1,4 @@
+import { formatFixedNumber } from '../data/labNumbers';
 import React, { useState, useEffect, useRef } from 'react';
 import { renderAsync } from 'docx-preview';
 import * as XLSX from 'xlsx';
@@ -129,7 +130,7 @@ export const SgcDocumentViewer = ({ doc, onClose, onUpdateDoc }) => {
         } else if (effectiveFormat === 'XLSX') {
           // Renderizar Excel (.xlsx)
           const arrayBuffer = await loadFileAsArrayBuffer(currentDoc.fileData);
-          const wb = XLSX.read(arrayBuffer, { type: 'array' });
+          const wb = XLSX.read(arrayBuffer, { type: 'array', cellNF: true });
           if (!isCancelled) {
             setWorkbook(wb);
             const sheets = wb.SheetNames || [];
@@ -166,7 +167,16 @@ export const SgcDocumentViewer = ({ doc, onClose, onUpdateDoc }) => {
   const loadExcelSheetHtml = (wb, sheetName) => {
     if (!wb || !sheetName || !wb.Sheets[sheetName]) return;
     try {
-      const sheet = wb.Sheets[sheetName];
+      const sheet = Object.fromEntries(Object.entries(wb.Sheets[sheetName]).map(([address, cell]) => {
+        if (cell?.t !== 'n' || (cell.z && XLSX.SSF.is_date(cell.z))) return [address, cell];
+        const text = cell.w ?? String(cell.v);
+        const match = /^([\s$€]*(?:B\/\.\s*)?)([+-]?(?:\d+|\d{1,3}(?:,\d{3})+))(?:\.(\d+))?([\s%$€]*)$/.exec(text);
+        if (!match || /^[+-]?0\d/.test(match[2])) return [address, cell];
+        const [, prefix, integer, fraction, suffix] = match;
+        const digits = fraction?.length ?? 0;
+        const value = Number(integer.replaceAll(',', '') + (fraction ? '.' + fraction : ''));
+        return [address, { ...cell, h: undefined, w: prefix + formatFixedNumber(value, digits) + suffix }];
+      }));
       const html = XLSX.utils.sheet_to_html(sheet, {
         id: 'sgc-excel-table',
         editable: false,
@@ -218,7 +228,7 @@ export const SgcDocumentViewer = ({ doc, onClose, onUpdateDoc }) => {
       const updated = {
         ...currentDoc,
         fileName: file.name,
-        fileSize: (file.size / 1024).toFixed(1) + ' KB',
+        fileSize: formatFixedNumber(file.size / 1024, 1) + ' KB',
         fileData: base64Data,
         fileType: file.type || 'application/octet-stream',
         format: formatDetected,
@@ -709,6 +719,14 @@ export const SgcDocumentViewer = ({ doc, onClose, onUpdateDoc }) => {
                   transition: 'transform 0.15s ease',
                 }}
               >
+                {/^HC-/i.test(currentDoc.code?.trim() ?? '') && (
+                  <OfficialPrintHeader
+                    code={currentDoc.code}
+                    revision={`Revisión ${currentDoc.revision || '01'}`}
+                    title={currentDoc.title}
+                    marginBottom="0"
+                  />
+                )}
                 <div
                   className="sgc-excel-preview-container"
                   dangerouslySetInnerHTML={{ __html: excelTableHtml }}

@@ -1,3 +1,5 @@
+import { LabNumberInput } from './LabNumberInput';
+import { formatLabNumber, formatFixedNumber, parseLabNumber } from '../data/labNumbers';
 import React, { useState, useMemo } from 'react';
 import * as XLSX from 'xlsx';
 import { useApp, fixGarbledAccents, sanitizeClientData, formatServiceCode } from '../context/AppContext';
@@ -485,8 +487,11 @@ export const ClientsServicesModule = () => {
       }
 
       const norma = fixGarbledAccents(getCol(normaCol, 3)) || 'ASTM / AASHTO';
-      const priceRaw = getCol(priceCol, 4).replace(/[^0-9.,]/g, '').replace(',', '.');
-      const precioUnitario = parseFloat(priceRaw) || 50.0;
+      const priceRaw = getCol(priceCol, 4).replace(/^\s*(?:B\s*\/\s*\.?|\$)\s*/i, '');
+      const price = /^-?\d{1,3}(?:,\d{3})+\.\d+$/.test(priceRaw.trim())
+        ? Number(priceRaw.replaceAll(',', ''))
+        : parseLabNumber(priceRaw);
+      const precioUnitario = price ?? 50;
 
       const daysRaw = getCol(daysCol, 5).replace(/[^0-9]/g, '');
       const tiempoEntregaDias = parseInt(daysRaw, 10) || 3;
@@ -1507,10 +1512,9 @@ export const ClientsServicesModule = () => {
       }
     });
 
-    const tasaConversion =
-      filteredAnalyticsQuotations.length > 0
-        ? ((cotizacionesAprobadasCount / filteredAnalyticsQuotations.length) * 100).toFixed(1)
-        : '0.0';
+    const tasaConversion = filteredAnalyticsQuotations.length
+      ? (cotizacionesAprobadasCount / filteredAnalyticsQuotations.length) * 100
+      : 0;
 
     return {
       totalFacturado,
@@ -1850,12 +1854,12 @@ export const ClientsServicesModule = () => {
         'Cliente / Empresa': c.clientNombre,
         'RUC / Cédula': c.ruc,
         'Cant. Órdenes': c.totalOrdenes,
-        'Subtotal Neto ($)': c.totalSubtotal.toFixed(2),
-        'ITBMS 7% ($)': c.totalITBMS.toFixed(2),
-        'Total Facturado ($)': c.montoTotal.toFixed(2),
-        'Cobrado / Cancelado ($)': c.pagado.toFixed(2),
-        'Saldo Pendiente ($)': c.pendiente.toFixed(2),
-        '% de Facturación': financialStats.totalFacturado > 0 ? `${((c.montoTotal / financialStats.totalFacturado) * 100).toFixed(1)}%` : '0%'
+        'Subtotal Neto ($)': formatFixedNumber(c.totalSubtotal, 2),
+        'ITBMS 7% ($)': formatFixedNumber(c.totalITBMS, 2),
+        'Total Facturado ($)': formatFixedNumber(c.montoTotal, 2),
+        'Cobrado / Cancelado ($)': formatFixedNumber(c.pagado, 2),
+        'Saldo Pendiente ($)': formatFixedNumber(c.pendiente, 2),
+        '% de Facturación': financialStats.totalFacturado > 0 ? `${formatFixedNumber((c.montoTotal / financialStats.totalFacturado) * 100, 1)}%` : '0%'
       }));
 
       finData.push({
@@ -1863,11 +1867,11 @@ export const ClientsServicesModule = () => {
         'Cliente / Empresa': `TOTAL GENERAL (${financialStats.clientRanking.length} Clientes)`,
         'RUC / Cédula': '-',
         'Cant. Órdenes': filteredAnalyticsOrders.length,
-        'Subtotal Neto ($)': financialStats.totalSubtotalFacturado.toFixed(2),
-        'ITBMS 7% ($)': financialStats.totalITBMSFacturado.toFixed(2),
-        'Total Facturado ($)': financialStats.totalFacturado.toFixed(2),
-        'Cobrado / Cancelado ($)': financialStats.totalPagado.toFixed(2),
-        'Saldo Pendiente ($)': financialStats.totalPendiente.toFixed(2),
+        'Subtotal Neto ($)': formatFixedNumber(financialStats.totalSubtotalFacturado, 2),
+        'ITBMS 7% ($)': formatFixedNumber(financialStats.totalITBMSFacturado, 2),
+        'Total Facturado ($)': formatFixedNumber(financialStats.totalFacturado, 2),
+        'Cobrado / Cancelado ($)': formatFixedNumber(financialStats.totalPagado, 2),
+        'Saldo Pendiente ($)': formatFixedNumber(financialStats.totalPendiente, 2),
         '% de Facturación': '100%'
       });
 
@@ -1885,8 +1889,8 @@ export const ClientsServicesModule = () => {
           'Norma Técnica': '',
           'Cant. Muestras': group.totalCantidad,
           'N° Órdenes': group.totalOrdenes,
-          'Recaudación Total ($)': group.totalRecaudacion.toFixed(2),
-          '% del Total': testsStats.totalMuestrasEnsayadas > 0 ? `${((group.totalCantidad / testsStats.totalMuestrasEnsayadas) * 100).toFixed(1)}%` : '0%'
+          'Recaudación Total ($)': formatFixedNumber(group.totalRecaudacion, 2),
+          '% del Total': testsStats.totalMuestrasEnsayadas > 0 ? `${formatFixedNumber((group.totalCantidad / testsStats.totalMuestrasEnsayadas) * 100, 1)}%` : '0%'
         });
 
         group.items.forEach((t) => {
@@ -1897,8 +1901,8 @@ export const ClientsServicesModule = () => {
             'Norma Técnica': t.norma,
             'Cant. Muestras': t.cantidad,
             'N° Órdenes': t.ordenesCount,
-            'Recaudación Total ($)': t.recaudacion.toFixed(2),
-            '% del Total': testsStats.totalMuestrasEnsayadas > 0 ? `${((t.cantidad / testsStats.totalMuestrasEnsayadas) * 100).toFixed(1)}%` : '0%'
+            'Recaudación Total ($)': formatFixedNumber(t.recaudacion, 2),
+            '% del Total': testsStats.totalMuestrasEnsayadas > 0 ? `${formatFixedNumber((t.cantidad / testsStats.totalMuestrasEnsayadas) * 100, 1)}%` : '0%'
           });
         });
       });
@@ -1910,7 +1914,7 @@ export const ClientsServicesModule = () => {
         'Norma Técnica': '-',
         'Cant. Muestras': testsStats.totalMuestrasEnsayadas,
         'N° Órdenes': filteredAnalyticsOrders.length,
-        'Recaudación Total ($)': testsStats.totalRecaudacionEnsayos.toFixed(2),
+        'Recaudación Total ($)': formatFixedNumber(testsStats.totalRecaudacionEnsayos, 2),
         '% del Total': '100%'
       });
 
@@ -1925,8 +1929,8 @@ export const ClientsServicesModule = () => {
         'Cliente': q.clientNombre,
         'Proyecto': q.proyecto,
         'Cotizado Por': q.cotizadoPor || 'LSMCH UTP',
-        'Subtotal ($)': (parseFloat(q.subtotal) || 0).toFixed(2),
-        'Total ($)': (parseFloat(q.total || q.montoTotal) || 0).toFixed(2),
+        'Subtotal ($)': formatFixedNumber(parseFloat(q.subtotal) || 0, 2),
+        'Total ($)': formatFixedNumber(parseFloat(q.total || q.montoTotal) || 0, 2),
         'Estado': q.status || 'Pendiente'
       }));
 
@@ -1945,7 +1949,7 @@ export const ClientsServicesModule = () => {
         'N° Informes Técnicos': o.cantidadInformes || (o.informesList ? o.informesList.length : 1),
         'Código Informe': o.informeLsmch || '-',
         'Comprobante Venta': o.comprobanteVenta || 'Pendiente',
-        'Monto Total ($)': (parseFloat(o.montoTotal || o.costoTotal) || 0).toFixed(2),
+        'Monto Total ($)': formatFixedNumber(parseFloat(o.montoTotal || o.costoTotal) || 0, 2),
         'Estado': o.estado || 'En Proceso'
       }));
 
@@ -2341,42 +2345,42 @@ export const ClientsServicesModule = () => {
             className={`btn ${activeTab === 'clients' ? 'btn-primary' : 'btn-secondary'}`}
             style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', border: 'none', background: activeTab === 'clients' ? 'linear-gradient(135deg, #a855f7, #7e22ce)' : undefined, color: activeTab === 'clients' ? '#fff' : undefined }}
           >
-            <Users size={15} /> Directorio de Clientes ({clients.length})
+            <Users size={15} /> Directorio de Clientes ({formatLabNumber(clients.length, 0)})
           </button>
           <button
             onClick={() => setActiveTab('catalog')}
             className={`btn ${activeTab === 'catalog' ? 'btn-primary' : 'btn-secondary'}`}
             style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', border: 'none', background: activeTab === 'catalog' ? 'linear-gradient(135deg, #6366f1, #4f46e5)' : undefined, color: activeTab === 'catalog' ? '#fff' : undefined }}
           >
-            <FileSpreadsheet size={15} /> Catálogo de Ensayos ({servicesCatalog.length})
+            <FileSpreadsheet size={15} /> Catálogo de Ensayos ({formatLabNumber(servicesCatalog.length, 0)})
           </button>
           <button
             onClick={() => setActiveTab('pedidos')}
             className={`btn ${activeTab === 'pedidos' ? 'btn-primary' : 'btn-secondary'}`}
             style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', border: 'none', background: activeTab === 'pedidos' ? 'linear-gradient(135deg, #ec4899, #db2777)' : undefined, color: activeTab === 'pedidos' ? '#fff' : undefined }}
           >
-            <ShoppingBag size={15} /> Pedidos de Clientes ({clientOrders.length})
+            <ShoppingBag size={15} /> Pedidos de Clientes ({formatLabNumber(clientOrders.length, 0)})
           </button>
           <button
             onClick={() => setActiveTab('quotations')}
             className={`btn ${activeTab === 'quotations' ? 'btn-primary' : 'btn-secondary'}`}
             style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', border: 'none', background: activeTab === 'quotations' ? 'linear-gradient(135deg, #10b981, #059669)' : undefined, color: activeTab === 'quotations' ? '#fff' : undefined }}
           >
-            <Receipt size={15} /> Cotizaciones ({quotations.length})
+            <Receipt size={15} /> Cotizaciones ({formatLabNumber(quotations.length, 0)})
           </button>
           <button
             onClick={() => setActiveTab('orders')}
             className={`btn ${activeTab === 'orders' ? 'btn-primary' : 'btn-secondary'}`}
             style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', border: 'none', background: activeTab === 'orders' ? 'linear-gradient(135deg, #0284c7, #0369a1)' : undefined, color: activeTab === 'orders' ? '#fff' : undefined }}
           >
-            <Clipboard size={15} /> Órdenes de Servicio ({serviceOrders.length})
+            <Clipboard size={15} /> Órdenes de Servicio ({formatLabNumber(serviceOrders.length, 0)})
           </button>
           <button
             onClick={() => setActiveTab('reports')}
             className={`btn ${activeTab === 'reports' ? 'btn-primary' : 'btn-secondary'}`}
             style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', border: 'none', background: activeTab === 'reports' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : undefined, color: activeTab === 'reports' ? '#fff' : undefined }}
           >
-            <FileText size={15} /> Registro de Informes ({flatReportsRegistry.length})
+            <FileText size={15} /> Registro de Informes ({formatLabNumber(flatReportsRegistry.length, 0)})
           </button>
           <button
             onClick={() => setActiveTab('analytics')}
@@ -2470,7 +2474,7 @@ export const ClientsServicesModule = () => {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.9rem' }}>
                   <CheckCircle2 size={18} color="#ef4444" />
-                  <span>{selectedClientIds.length} cliente(s) seleccionado(s)</span>
+                  <span>{formatLabNumber(selectedClientIds.length, 0)} cliente(s) seleccionado(s)</span>
                 </div>
 
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -2487,7 +2491,7 @@ export const ClientsServicesModule = () => {
                       className="btn btn-secondary"
                       style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem', background: '#ef4444', color: '#ffffff', border: 'none' }}
                     >
-                      <Trash2 size={14} /> Eliminar Seleccionados ({selectedClientIds.length})
+                      <Trash2 size={14} /> Eliminar Seleccionados ({formatLabNumber(selectedClientIds.length, 0)})
                     </button>
                   )}
                 </div>
@@ -2637,8 +2641,8 @@ export const ClientsServicesModule = () => {
               }}
             >
               <div>
-                Mostrando {filteredClients.length === 0 ? 0 : (safeClientPage - 1) * clientPageSize + 1} a{' '}
-                {Math.min(safeClientPage * clientPageSize, filteredClients.length)} de {filteredClients.length} clientes
+                Mostrando {formatLabNumber(filteredClients.length === 0 ? 0 : (safeClientPage - 1) * clientPageSize + 1, 0)} a{' '}
+                {formatLabNumber(Math.min(safeClientPage * clientPageSize, filteredClients.length), 0)} de {formatLabNumber(filteredClients.length, 0)} clientes
               </div>
 
               {totalClientPages > 1 && (
@@ -2652,7 +2656,7 @@ export const ClientsServicesModule = () => {
                     Anterior
                   </button>
                   <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                    Página {safeClientPage} de {totalClientPages}
+                    Página {formatLabNumber(safeClientPage, 0)} de {formatLabNumber(totalClientPages, 0)}
                   </span>
                   <button
                     className="btn btn-secondary"
@@ -2752,7 +2756,7 @@ export const ClientsServicesModule = () => {
                 }}
               >
                 <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--accent)' }}>
-                  ✓ {selectedServiceIds.length} ensayo(s) seleccionado(s) del catálogo
+                  ✓ {formatLabNumber(selectedServiceIds.length, 0)} ensayo(s) seleccionado(s) del catálogo
                 </span>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   {currentRole.canEdit && (
@@ -2857,7 +2861,7 @@ export const ClientsServicesModule = () => {
                           </td>
                           <td>
                             <div style={{ fontWeight: 800, color: 'var(--primary)', fontSize: '0.98rem', fontFamily: 'monospace' }}>
-                              B/.{(parseFloat(service.precioUnitario) || 0).toFixed(2)}
+                              B/.{formatFixedNumber(parseFloat(service.precioUnitario) || 0, 2)}
                             </div>
                             {Array.isArray(service.preciosEscala) && service.preciosEscala.length > 1 && (
                               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginTop: '0.25rem' }}>
@@ -2875,7 +2879,7 @@ export const ClientsServicesModule = () => {
                                       border: '1px solid rgba(16, 185, 129, 0.25)',
                                     }}
                                   >
-                                    {t.max ? `${t.min}–${t.max}` : `${t.min}+`}: B/.{parseFloat(t.precio).toFixed(2)}
+                                    {t.max ? `${t.min}–${t.max}` : `${t.min}+`}: B/.{formatFixedNumber(parseFloat(t.precio), 2)}
                                   </span>
                                 ))}
                               </div>
@@ -2933,8 +2937,8 @@ export const ClientsServicesModule = () => {
               }}
             >
               <div>
-                Mostrando {filteredServices.length === 0 ? 0 : (safeCatalogPage - 1) * catalogPageSize + 1} a{' '}
-                {Math.min(safeCatalogPage * catalogPageSize, filteredServices.length)} de {filteredServices.length} ensayos
+                Mostrando {formatLabNumber(filteredServices.length === 0 ? 0 : (safeCatalogPage - 1) * catalogPageSize + 1, 0)} a{' '}
+                {formatLabNumber(Math.min(safeCatalogPage * catalogPageSize, filteredServices.length), 0)} de {formatLabNumber(filteredServices.length, 0)} ensayos
               </div>
 
               {totalCatalogPages > 1 && (
@@ -2948,7 +2952,7 @@ export const ClientsServicesModule = () => {
                     Anterior
                   </button>
                   <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                    Página {safeCatalogPage} de {totalCatalogPages}
+                    Página {formatLabNumber(safeCatalogPage, 0)} de {formatLabNumber(totalCatalogPages, 0)}
                   </span>
                   <button
                     className="btn btn-secondary"
@@ -3029,7 +3033,7 @@ export const ClientsServicesModule = () => {
                 }}
               >
                 <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#db2777' }}>
-                  ✓ {selectedPedidoIds.length} pedido(s) seleccionado(s)
+                  ✓ {formatLabNumber(selectedPedidoIds.length, 0)} pedido(s) seleccionado(s)
                 </span>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   {currentRole.canEdit && (
@@ -3206,8 +3210,8 @@ export const ClientsServicesModule = () => {
               }}
             >
               <div>
-                Mostrando {filteredPedidos.length === 0 ? 0 : (safePedidoPage - 1) * pedidoPageSize + 1} a{' '}
-                {Math.min(safePedidoPage * pedidoPageSize, filteredPedidos.length)} de {filteredPedidos.length} pedidos
+                Mostrando {formatLabNumber(filteredPedidos.length === 0 ? 0 : (safePedidoPage - 1) * pedidoPageSize + 1, 0)} a{' '}
+                {formatLabNumber(Math.min(safePedidoPage * pedidoPageSize, filteredPedidos.length), 0)} de {formatLabNumber(filteredPedidos.length, 0)} pedidos
               </div>
 
               {totalPedidoPages > 1 && (
@@ -3221,7 +3225,7 @@ export const ClientsServicesModule = () => {
                     Anterior
                   </button>
                   <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                    Página {safePedidoPage} de {totalPedidoPages}
+                    Página {formatLabNumber(safePedidoPage, 0)} de {formatLabNumber(totalPedidoPages, 0)}
                   </span>
                   <button
                     className="btn btn-secondary"
@@ -3343,9 +3347,9 @@ export const ClientsServicesModule = () => {
                           {q.cotizadoPor || q.creadoPor || 'N/A'}
                         </td>
                         <td style={{ fontSize: '0.82rem' }}>{q.fecha}</td>
-                        <td style={{ fontFamily: 'monospace' }}>${(parseFloat(q.subtotal) || 0).toFixed(2)}</td>
+                        <td style={{ fontFamily: 'monospace' }}>${formatFixedNumber(parseFloat(q.subtotal) || 0, 2)}</td>
                         <td style={{ fontWeight: 800, color: '#10b981', fontFamily: 'monospace', fontSize: '1.05rem' }}>
-                          ${(parseFloat(q.total) || 0).toFixed(2)}
+                          ${formatFixedNumber(parseFloat(q.total) || 0, 2)}
                         </td>
                         <td>
                           <select
@@ -3471,8 +3475,8 @@ export const ClientsServicesModule = () => {
               }}
             >
               <div>
-                Mostrando {filteredQuotations.length === 0 ? 0 : (safeQuotePage - 1) * quotePageSize + 1} a{' '}
-                {Math.min(safeQuotePage * quotePageSize, filteredQuotations.length)} de {filteredQuotations.length} cotizaciones
+                Mostrando {formatLabNumber(filteredQuotations.length === 0 ? 0 : (safeQuotePage - 1) * quotePageSize + 1, 0)} a{' '}
+                {formatLabNumber(Math.min(safeQuotePage * quotePageSize, filteredQuotations.length), 0)} de {formatLabNumber(filteredQuotations.length, 0)} cotizaciones
               </div>
 
               {totalQuotePages > 1 && (
@@ -3486,7 +3490,7 @@ export const ClientsServicesModule = () => {
                     Anterior
                   </button>
                   <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                    Página {safeQuotePage} de {totalQuotePages}
+                    Página {formatLabNumber(safeQuotePage, 0)} de {formatLabNumber(totalQuotePages, 0)}
                   </span>
                   <button
                     className="btn btn-secondary"
@@ -3676,7 +3680,7 @@ export const ClientsServicesModule = () => {
                         </td>
                         <td style={{ fontSize: '0.82rem', color: 'var(--accent)', fontWeight: 600 }}>{o.fechaEntregaEstimada}</td>
                         <td style={{ fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                          ${(parseFloat(o.montoTotal || o.costoTotal) || 0).toFixed(2)}
+                          ${formatFixedNumber(parseFloat(o.montoTotal || o.costoTotal) || 0, 2)}
                         </td>
                         <td>
                           <select
@@ -3762,8 +3766,8 @@ export const ClientsServicesModule = () => {
               }}
             >
               <div>
-                Mostrando {filteredOrders.length === 0 ? 0 : (safeOrderPage - 1) * orderPageSize + 1} a{' '}
-                {Math.min(safeOrderPage * orderPageSize, filteredOrders.length)} de {filteredOrders.length} órdenes
+                Mostrando {formatLabNumber(filteredOrders.length === 0 ? 0 : (safeOrderPage - 1) * orderPageSize + 1, 0)} a{' '}
+                {formatLabNumber(Math.min(safeOrderPage * orderPageSize, filteredOrders.length), 0)} de {formatLabNumber(filteredOrders.length, 0)} órdenes
               </div>
 
               {totalOrderPages > 1 && (
@@ -3777,7 +3781,7 @@ export const ClientsServicesModule = () => {
                     Anterior
                   </button>
                   <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                    Página {safeOrderPage} de {totalOrderPages}
+                    Página {formatLabNumber(safeOrderPage, 0)} de {formatLabNumber(totalOrderPages, 0)}
                   </span>
                   <button
                     className="btn btn-secondary"
@@ -3841,7 +3845,7 @@ export const ClientsServicesModule = () => {
                     style={{ fontSize: '0.85rem', color: '#ef4444', borderColor: '#ef4444', background: 'rgba(239, 68, 68, 0.08)' }}
                     title="Eliminar informes seleccionados"
                   >
-                    <Trash2 size={16} /> Eliminar Seleccionados ({selectedReportIds.length})
+                    <Trash2 size={16} /> Eliminar Seleccionados ({formatLabNumber(selectedReportIds.length, 0)})
                   </button>
                 )}
                 <button
@@ -3978,8 +3982,8 @@ export const ClientsServicesModule = () => {
               }}
             >
               <div>
-                Mostrando {filteredReports.length === 0 ? 0 : (safeReportPage - 1) * reportPageSize + 1} a{' '}
-                {Math.min(safeReportPage * reportPageSize, filteredReports.length)} de {filteredReports.length} informes
+                Mostrando {formatLabNumber(filteredReports.length === 0 ? 0 : (safeReportPage - 1) * reportPageSize + 1, 0)} a{' '}
+                {formatLabNumber(Math.min(safeReportPage * reportPageSize, filteredReports.length), 0)} de {formatLabNumber(filteredReports.length, 0)} informes
               </div>
 
               {totalReportPages > 1 && (
@@ -3993,7 +3997,7 @@ export const ClientsServicesModule = () => {
                     Anterior
                   </button>
                   <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                    Página {safeReportPage} de {totalReportPages}
+                    Página {formatLabNumber(safeReportPage, 0)} de {formatLabNumber(totalReportPages, 0)}
                   </span>
                   <button
                     className="btn btn-secondary"
@@ -4168,10 +4172,10 @@ export const ClientsServicesModule = () => {
                     <DollarSign size={20} color="#0ea5e9" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                    ${financialStats.totalFacturado.toFixed(2)}
+                    ${formatFixedNumber(financialStats.totalFacturado, 2)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
-                    {filteredAnalyticsOrders.length} Órdenes de Servicio contabilizadas
+                    {formatLabNumber(filteredAnalyticsOrders.length, 0)} Órdenes de Servicio contabilizadas
                   </div>
                 </div>
 
@@ -4181,10 +4185,10 @@ export const ClientsServicesModule = () => {
                     <Percent size={20} color="#6366f1" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                    ${financialStats.totalSubtotalFacturado.toFixed(2)}
+                    ${formatFixedNumber(financialStats.totalSubtotalFacturado, 2)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#10b981', marginTop: '0.3rem' }}>
-                    ITBMS 7%: <strong>${financialStats.totalITBMSFacturado.toFixed(2)}</strong>
+                    ITBMS 7%: <strong>${formatFixedNumber(financialStats.totalITBMSFacturado, 2)}</strong>
                   </div>
                 </div>
 
@@ -4194,10 +4198,10 @@ export const ClientsServicesModule = () => {
                     <CheckCircle2 size={20} color="#10b981" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#10b981', fontFamily: 'monospace' }}>
-                    ${financialStats.totalPagado.toFixed(2)}
+                    ${formatFixedNumber(financialStats.totalPagado, 2)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#f59e0b', marginTop: '0.3rem' }}>
-                    Saldo Pendiente: <strong>${financialStats.totalPendiente.toFixed(2)}</strong>
+                    Saldo Pendiente: <strong>${formatFixedNumber(financialStats.totalPendiente, 2)}</strong>
                   </div>
                 </div>
 
@@ -4207,10 +4211,10 @@ export const ClientsServicesModule = () => {
                     <TrendingUp size={20} color="#ec4899" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                    {financialStats.tasaConversion}%
+                    {formatFixedNumber(financialStats.tasaConversion, 1)}%
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
-                    ${financialStats.totalCotizadoAprobado.toFixed(2)} de ${financialStats.totalCotizado.toFixed(2)} cotizados
+                    ${formatFixedNumber(financialStats.totalCotizadoAprobado, 2)} de ${formatFixedNumber(financialStats.totalCotizado, 2)} cotizados
                   </div>
                 </div>
               </div>
@@ -4425,7 +4429,7 @@ export const ClientsServicesModule = () => {
                   <div style={{ background: 'rgba(14, 165, 233, 0.06)', padding: '0.6rem 0.8rem', borderRadius: '8px', border: '1px solid rgba(14, 165, 233, 0.2)' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700 }}>Mayor Monto Graficado</div>
                     <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0ea5e9', fontFamily: 'monospace', marginTop: '0.1rem' }}>
-                      ${chartMaxAmount.toFixed(2)}
+                      ${formatFixedNumber(chartMaxAmount, 2)}
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {chartTopItem ? chartTopItem.label : 'Sin registros'}
@@ -4435,17 +4439,17 @@ export const ClientsServicesModule = () => {
                   <div style={{ background: 'rgba(99, 102, 241, 0.06)', padding: '0.6rem 0.8rem', borderRadius: '8px', border: '1px solid rgba(99, 102, 241, 0.2)' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700 }}>Promedio por Barra</div>
                     <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#6366f1', fontFamily: 'monospace', marginTop: '0.1rem' }}>
-                      ${chartAvgAmount.toFixed(2)}
+                      ${formatFixedNumber(chartAvgAmount, 2)}
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                      En base a {chartBars.length} registros
+                      En base a {formatLabNumber(chartBars.length, 0)} registros
                     </div>
                   </div>
 
                   <div style={{ background: 'rgba(16, 185, 129, 0.06)', padding: '0.6rem 0.8rem', borderRadius: '8px', border: '1px solid rgba(16, 185, 129, 0.2)' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700 }}>Total Representado</div>
                     <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#10b981', fontFamily: 'monospace', marginTop: '0.1rem' }}>
-                      ${chartTotalAmount.toFixed(2)}
+                      ${formatFixedNumber(chartTotalAmount, 2)}
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                       {chartBars.reduce((acc, b) => acc + b.count, 0)} items contabilizados
@@ -4512,7 +4516,7 @@ export const ClientsServicesModule = () => {
                                 fill="var(--text-muted)"
                                 fontFamily="monospace"
                               >
-                                ${val.toFixed(val >= 1000 ? 0 : 2)}
+                                ${formatFixedNumber(val, val >= 1000 ? 0 : 2)}
                               </text>
                             </g>
                           );
@@ -4588,7 +4592,7 @@ export const ClientsServicesModule = () => {
                                     fill="var(--text-primary)"
                                     fontFamily="monospace"
                                   >
-                                    ${b.amount.toFixed(2)}
+                                    ${formatFixedNumber(b.amount, 2)}
                                   </text>
                                 </g>
                               )}
@@ -4640,19 +4644,19 @@ export const ClientsServicesModule = () => {
                             <div>
                               <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Monto Seleccionado:</div>
                               <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0ea5e9', fontFamily: 'monospace' }}>
-                                ${item.amount.toFixed(2)}
+                                ${formatFixedNumber(item.amount, 2)}
                               </div>
                             </div>
                             <div>
                               <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Participación:</div>
                               <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#10b981' }}>
-                                {pctOfTotal.toFixed(1)}%
+                                {formatFixedNumber(pctOfTotal, 1)}%
                               </div>
                             </div>
                             <div>
                               <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Volumen:</div>
                               <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                                {item.count} {item.countLabel}
+                                {formatLabNumber(item.count, 0)} {item.countLabel}
                               </div>
                             </div>
                           </div>
@@ -4692,7 +4696,7 @@ export const ClientsServicesModule = () => {
                             </div>
                             {b.sublabel && (
                               <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', paddingLeft: '25px' }}>
-                                {b.sublabel} &bull; {b.count} {b.countLabel}
+                                {b.sublabel} &bull; {formatLabNumber(b.count, 0)} {b.countLabel}
                               </div>
                             )}
                           </div>
@@ -4721,14 +4725,14 @@ export const ClientsServicesModule = () => {
                                 textShadow: '0 1px 2px rgba(0,0,0,0.6)'
                               }}
                             >
-                              {pctOfTotal.toFixed(1)}% del total
+                              {formatFixedNumber(pctOfTotal, 1)}% del total
                             </span>
                           </div>
 
                           {/* Monto Numérico */}
                           <div style={{ textAlign: 'right' }}>
                             <div style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                              ${b.amount.toFixed(2)}
+                              ${formatFixedNumber(b.amount, 2)}
                             </div>
                             <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
                               {financialChartMetric === 'subtotal' ? 'Neto sin impuesto' : (financialChartMetric === 'pagado' ? 'Monto cobrado' : 'Facturado con ITBMS')}
@@ -4748,7 +4752,7 @@ export const ClientsServicesModule = () => {
                     <Users size={18} color="var(--primary)" /> Facturación Desglosada por Cliente
                   </h4>
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    {financialStats.clientRanking.length} clientes con actividad
+                    {formatLabNumber(financialStats.clientRanking.length, 0)} clientes con actividad
                   </span>
                 </div>
 
@@ -4783,24 +4787,24 @@ export const ClientsServicesModule = () => {
                               <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--text-muted)' }}>{idx + 1}</td>
                               <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{c.clientNombre}</td>
                               <td style={{ fontSize: '0.8rem', fontFamily: 'monospace' }}>{c.ruc}</td>
-                              <td style={{ textAlign: 'center', fontWeight: 600 }}>{c.totalOrdenes}</td>
-                              <td style={{ textAlign: 'right', fontFamily: 'monospace' }}>${c.totalSubtotal.toFixed(2)}</td>
-                              <td style={{ textAlign: 'right', fontFamily: 'monospace', color: 'var(--text-secondary)' }}>${c.totalITBMS.toFixed(2)}</td>
+                              <td style={{ textAlign: 'center', fontWeight: 600 }}>{formatLabNumber(c.totalOrdenes, 0)}</td>
+                              <td style={{ textAlign: 'right', fontFamily: 'monospace' }}>${formatFixedNumber(c.totalSubtotal, 2)}</td>
+                              <td style={{ textAlign: 'right', fontFamily: 'monospace', color: 'var(--text-secondary)' }}>${formatFixedNumber(c.totalITBMS, 2)}</td>
                               <td style={{ textAlign: 'right', fontWeight: 800, fontFamily: 'monospace', color: 'var(--text-primary)' }}>
-                                ${c.montoTotal.toFixed(2)}
+                                ${formatFixedNumber(c.montoTotal, 2)}
                               </td>
                               <td style={{ textAlign: 'right', fontFamily: 'monospace', color: '#10b981', fontWeight: 600 }}>
-                                ${c.pagado.toFixed(2)}
+                                ${formatFixedNumber(c.pagado, 2)}
                               </td>
                               <td style={{ textAlign: 'right', fontFamily: 'monospace', color: c.pendiente > 0 ? '#f59e0b' : 'var(--text-muted)', fontWeight: c.pendiente > 0 ? 700 : 400 }}>
-                                ${c.pendiente.toFixed(2)}
+                                ${formatFixedNumber(c.pendiente, 2)}
                               </td>
                               <td>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                                   <div style={{ flex: 1, height: '6px', background: 'var(--border-color)', borderRadius: '3px', overflow: 'hidden' }}>
                                     <div style={{ width: `${Math.min(100, pct)}%`, height: '100%', background: 'linear-gradient(90deg, #0ea5e9, #6366f1)', borderRadius: '3px' }} />
                                   </div>
-                                  <span style={{ fontSize: '0.72rem', fontWeight: 700, minWidth: '35px' }}>{pct.toFixed(1)}%</span>
+                                  <span style={{ fontSize: '0.72rem', fontWeight: 700, minWidth: '35px' }}>{formatFixedNumber(pct, 1)}%</span>
                                 </div>
                               </td>
                             </tr>
@@ -4814,21 +4818,21 @@ export const ClientsServicesModule = () => {
                           <td colSpan="3" style={{ textAlign: 'right', padding: '0.65rem 0.75rem', color: 'var(--text-primary)' }}>
                             TOTALES GENERALES:
                           </td>
-                          <td style={{ textAlign: 'center', padding: '0.65rem' }}>{filteredAnalyticsOrders.length}</td>
+                          <td style={{ textAlign: 'center', padding: '0.65rem' }}>{formatLabNumber(filteredAnalyticsOrders.length, 0)}</td>
                           <td style={{ textAlign: 'right', padding: '0.65rem', fontFamily: 'monospace' }}>
-                            ${financialStats.totalSubtotalFacturado.toFixed(2)}
+                            ${formatFixedNumber(financialStats.totalSubtotalFacturado, 2)}
                           </td>
                           <td style={{ textAlign: 'right', padding: '0.65rem', fontFamily: 'monospace' }}>
-                            ${financialStats.totalITBMSFacturado.toFixed(2)}
+                            ${formatFixedNumber(financialStats.totalITBMSFacturado, 2)}
                           </td>
                           <td style={{ textAlign: 'right', padding: '0.65rem', fontFamily: 'monospace', color: '#0ea5e9', fontSize: '1rem' }}>
-                            ${financialStats.totalFacturado.toFixed(2)}
+                            ${formatFixedNumber(financialStats.totalFacturado, 2)}
                           </td>
                           <td style={{ textAlign: 'right', padding: '0.65rem', fontFamily: 'monospace', color: '#10b981' }}>
-                            ${financialStats.totalPagado.toFixed(2)}
+                            ${formatFixedNumber(financialStats.totalPagado, 2)}
                           </td>
                           <td style={{ textAlign: 'right', padding: '0.65rem', fontFamily: 'monospace', color: '#f59e0b' }}>
-                            ${financialStats.totalPendiente.toFixed(2)}
+                            ${formatFixedNumber(financialStats.totalPendiente, 2)}
                           </td>
                           <td style={{ textAlign: 'center', padding: '0.65rem', fontSize: '0.8rem' }}>100%</td>
                         </tr>
@@ -4851,7 +4855,7 @@ export const ClientsServicesModule = () => {
                     <Layers size={20} color="#6366f1" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                    {testsStats.totalMuestrasEnsayadas}
+                    {formatLabNumber(testsStats.totalMuestrasEnsayadas, 0)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
                     Ensayos procesados en el laboratorio
@@ -4864,7 +4868,7 @@ export const ClientsServicesModule = () => {
                     <FileSpreadsheet size={20} color="#0ea5e9" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                    {testsStats.totalTiposEnsayos}
+                    {formatLabNumber(testsStats.totalTiposEnsayos, 0)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
                     Tipos diferentes de ensayos solicitados
@@ -4877,7 +4881,7 @@ export const ClientsServicesModule = () => {
                     <DollarSign size={20} color="#10b981" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#10b981', fontFamily: 'monospace' }}>
-                    ${testsStats.totalRecaudacionEnsayos.toFixed(2)}
+                    ${formatFixedNumber(testsStats.totalRecaudacionEnsayos, 2)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
                     Tarifas por ensayos técnicos
@@ -4912,14 +4916,14 @@ export const ClientsServicesModule = () => {
                       <div key={idx} style={{ background: 'var(--bg-surface)', padding: '0.85rem', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
                           <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-primary)' }}>{ab.area}</span>
-                          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: ab.color }}>{pct.toFixed(1)}%</span>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 800, color: ab.color }}>{formatFixedNumber(pct, 1)}%</span>
                         </div>
                         <div style={{ height: '6px', background: 'var(--border-color)', borderRadius: '3px', overflow: 'hidden', marginBottom: '0.4rem' }}>
                           <div style={{ width: `${pct}%`, height: '100%', background: ab.color, borderRadius: '3px' }} />
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                          <span>{ab.cantidad} muestras</span>
-                          <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>${ab.monto.toFixed(2)}</span>
+                          <span>{formatLabNumber(ab.cantidad, 0)} muestras</span>
+                          <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>${formatFixedNumber(ab.monto, 2)}</span>
                         </div>
                       </div>
                     );
@@ -4937,7 +4941,7 @@ export const ClientsServicesModule = () => {
                       Ensayos Clasificados por Tipo / Área Técnica
                     </span>
                     <span style={{ fontSize: '0.75rem', padding: '0.15rem 0.45rem', borderRadius: '10px', background: 'rgba(99, 102, 241, 0.15)', color: '#6366f1', fontWeight: 700 }}>
-                      {(testsStats.groupedList || []).length} Categorías Activas
+                      {formatLabNumber((testsStats.groupedList || []).length, 0)} Categorías Activas
                     </span>
                   </div>
 
@@ -4954,7 +4958,7 @@ export const ClientsServicesModule = () => {
                         <option value="ALL">Todos los Tipos de Ensayo</option>
                         {testsStats.areaBreakdown.map((ab, idx) => (
                           <option key={idx} value={ab.area}>
-                            {ab.area} ({ab.cantidad} muestras)
+                            {ab.area} ({formatLabNumber(ab.cantidad, 0)} muestras)
                           </option>
                         ))}
                       </select>
@@ -5001,16 +5005,16 @@ export const ClientsServicesModule = () => {
                                     {group.area}
                                   </h4>
                                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                                    {group.items.length} tipos de ensayo registrados en esta categoría
+                                    {formatLabNumber(group.items.length, 0)} tipos de ensayo registrados en esta categoría
                                   </span>
                                 </div>
                               </div>
                               <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
                                 <span style={{ fontSize: '0.75rem', padding: '0.2rem 0.55rem', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid var(--border-color)' }}>
-                                  Muestras: <strong style={{ color: group.color }}>{group.totalCantidad}</strong> ({groupPct.toFixed(1)}%)
+                                  Muestras: <strong style={{ color: group.color }}>{formatLabNumber(group.totalCantidad, 0)}</strong> ({formatFixedNumber(groupPct, 1)}%)
                                 </span>
                                 <span style={{ fontSize: '0.75rem', padding: '0.2rem 0.55rem', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', fontWeight: 700, fontFamily: 'monospace' }}>
-                                  Recaudación: ${group.totalRecaudacion.toFixed(2)}
+                                  Recaudación: ${formatFixedNumber(group.totalRecaudacion, 2)}
                                 </span>
                               </div>
                             </div>
@@ -5040,18 +5044,18 @@ export const ClientsServicesModule = () => {
                                         <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{t.nombre}</td>
                                         <td style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t.norma}</td>
                                         <td style={{ textAlign: 'center', fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                                          {t.cantidad}
+                                          {formatLabNumber(t.cantidad, 0)}
                                         </td>
-                                        <td style={{ textAlign: 'center', fontWeight: 600 }}>{t.ordenesCount}</td>
+                                        <td style={{ textAlign: 'center', fontWeight: 600 }}>{formatLabNumber(t.ordenesCount, 0)}</td>
                                         <td style={{ textAlign: 'right', fontWeight: 700, fontFamily: 'monospace', color: '#10b981' }}>
-                                          ${t.recaudacion.toFixed(2)}
+                                          ${formatFixedNumber(t.recaudacion, 2)}
                                         </td>
                                         <td>
                                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                                             <div style={{ flex: 1, height: '6px', background: 'var(--border-color)', borderRadius: '3px', overflow: 'hidden' }}>
                                               <div style={{ width: `${Math.min(100, pct)}%`, height: '100%', background: group.color, borderRadius: '3px' }} />
                                             </div>
-                                            <span style={{ fontSize: '0.72rem', fontWeight: 700, minWidth: '35px' }}>{pct.toFixed(1)}%</span>
+                                            <span style={{ fontSize: '0.72rem', fontWeight: 700, minWidth: '35px' }}>{formatFixedNumber(pct, 1)}%</span>
                                           </div>
                                         </td>
                                       </tr>
@@ -5064,11 +5068,11 @@ export const ClientsServicesModule = () => {
                                       SUBTOTAL {group.area.toUpperCase()}:
                                     </td>
                                     <td style={{ textAlign: 'center', padding: '0.55rem', color: group.color, fontSize: '0.95rem' }}>
-                                      {group.totalCantidad}
+                                      {formatLabNumber(group.totalCantidad, 0)}
                                     </td>
-                                    <td style={{ textAlign: 'center', padding: '0.55rem' }}>{group.totalOrdenes}</td>
+                                    <td style={{ textAlign: 'center', padding: '0.55rem' }}>{formatLabNumber(group.totalOrdenes, 0)}</td>
                                     <td style={{ textAlign: 'right', padding: '0.55rem', fontFamily: 'monospace', color: '#10b981' }}>
-                                      ${group.totalRecaudacion.toFixed(2)}
+                                      ${formatFixedNumber(group.totalRecaudacion, 2)}
                                     </td>
                                     <td style={{ textAlign: 'center', padding: '0.55rem', fontSize: '0.75rem' }}>100%</td>
                                   </tr>
@@ -5123,18 +5127,18 @@ export const ClientsServicesModule = () => {
                                     </span>
                                   </td>
                                   <td style={{ textAlign: 'center', fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                                    {t.cantidad}
+                                    {formatLabNumber(t.cantidad, 0)}
                                   </td>
-                                  <td style={{ textAlign: 'center', fontWeight: 600 }}>{t.ordenesCount}</td>
+                                  <td style={{ textAlign: 'center', fontWeight: 600 }}>{formatLabNumber(t.ordenesCount, 0)}</td>
                                   <td style={{ textAlign: 'right', fontWeight: 700, fontFamily: 'monospace', color: '#10b981' }}>
-                                    ${t.recaudacion.toFixed(2)}
+                                    ${formatFixedNumber(t.recaudacion, 2)}
                                   </td>
                                   <td>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                                       <div style={{ flex: 1, height: '6px', background: 'var(--border-color)', borderRadius: '3px', overflow: 'hidden' }}>
                                         <div style={{ width: `${Math.min(100, pct)}%`, height: '100%', background: 'linear-gradient(90deg, #6366f1, #a855f7)', borderRadius: '3px' }} />
                                       </div>
-                                      <span style={{ fontSize: '0.72rem', fontWeight: 700, minWidth: '35px' }}>{pct.toFixed(1)}%</span>
+                                      <span style={{ fontSize: '0.72rem', fontWeight: 700, minWidth: '35px' }}>{formatFixedNumber(pct, 1)}%</span>
                                     </div>
                                   </td>
                                 </tr>
@@ -5153,13 +5157,13 @@ export const ClientsServicesModule = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                       <CheckCircle2 color="#10b981" size={20} />
                       <span style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-                        TOTAL GENERAL DE TODOS LOS TIPOS DE ENSAYO ({testsStats.totalTiposEnsayos} tipos de ensayo)
+                        TOTAL GENERAL DE TODOS LOS TIPOS DE ENSAYO ({formatLabNumber(testsStats.totalTiposEnsayos, 0)} tipos de ensayo)
                       </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', fontSize: '0.9rem' }}>
-                      <span>Muestras Totales: <strong style={{ color: '#6366f1', fontSize: '1.1rem' }}>{testsStats.totalMuestrasEnsayadas}</strong></span>
-                      <span>Órdenes: <strong>{filteredAnalyticsOrders.length}</strong></span>
-                      <span>Recaudación Total: <strong style={{ color: '#10b981', fontFamily: 'monospace', fontSize: '1.1rem' }}>${testsStats.totalRecaudacionEnsayos.toFixed(2)}</strong></span>
+                      <span>Muestras Totales: <strong style={{ color: '#6366f1', fontSize: '1.1rem' }}>{formatLabNumber(testsStats.totalMuestrasEnsayadas, 0)}</strong></span>
+                      <span>Órdenes: <strong>{formatLabNumber(filteredAnalyticsOrders.length, 0)}</strong></span>
+                      <span>Recaudación Total: <strong style={{ color: '#10b981', fontFamily: 'monospace', fontSize: '1.1rem' }}>${formatFixedNumber(testsStats.totalRecaudacionEnsayos, 2)}</strong></span>
                     </div>
                   </div>
                 )}
@@ -5178,10 +5182,10 @@ export const ClientsServicesModule = () => {
                     <Receipt size={20} color="#10b981" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                    {quotationsStats.totalCotizaciones}
+                    {formatLabNumber(quotationsStats.totalCotizaciones, 0)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
-                    Monto Global: ${quotationsStats.totalMonto.toFixed(2)}
+                    Monto Global: ${formatFixedNumber(quotationsStats.totalMonto, 2)}
                   </div>
                 </div>
 
@@ -5194,7 +5198,7 @@ export const ClientsServicesModule = () => {
                     {quotationsStats.aprobadas}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#10b981', marginTop: '0.3rem' }}>
-                    ${quotationsStats.montoAprobado.toFixed(2)} aprobados
+                    ${formatFixedNumber(quotationsStats.montoAprobado, 2)} aprobados
                   </div>
                 </div>
 
@@ -5204,10 +5208,10 @@ export const ClientsServicesModule = () => {
                     <Clock size={20} color="#f59e0b" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#f59e0b', fontFamily: 'monospace' }}>
-                    {quotationsStats.pendientes}
+                    {formatLabNumber(quotationsStats.pendientes, 0)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
-                    ${quotationsStats.montoPendiente.toFixed(2)} en espera de confirmación
+                    ${formatFixedNumber(quotationsStats.montoPendiente, 2)} en espera de confirmación
                   </div>
                 </div>
 
@@ -5217,10 +5221,10 @@ export const ClientsServicesModule = () => {
                     <TrendingUp size={20} color="#a855f7" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                    ${quotationsStats.promedioPorCotizacion.toFixed(2)}
+                    ${formatFixedNumber(quotationsStats.promedioPorCotizacion, 2)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#ef4444', marginTop: '0.3rem' }}>
-                    {quotationsStats.rechazadas} rechazadas / vencidas (${quotationsStats.montoRechazado.toFixed(2)})
+                    {quotationsStats.rechazadas} rechazadas / vencidas (${formatFixedNumber(quotationsStats.montoRechazado, 2)})
                   </div>
                 </div>
               </div>
@@ -5232,7 +5236,7 @@ export const ClientsServicesModule = () => {
                     <Receipt size={18} color="var(--primary)" /> Control de Cotizaciones Emitidas
                   </h4>
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    {filteredAnalyticsQuotations.length} cotizaciones encontradas
+                    {formatLabNumber(filteredAnalyticsQuotations.length, 0)} cotizaciones encontradas
                   </span>
                 </div>
 
@@ -5283,10 +5287,10 @@ export const ClientsServicesModule = () => {
                               <td style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{q.proyecto}</td>
                               <td style={{ fontSize: '0.82rem' }}>{q.cotizadoPor || 'LSMCH UTP'}</td>
                               <td style={{ textAlign: 'right', fontFamily: 'monospace' }}>
-                                ${(parseFloat(q.subtotal) || 0).toFixed(2)}
+                                ${formatFixedNumber(parseFloat(q.subtotal) || 0, 2)}
                               </td>
                               <td style={{ textAlign: 'right', fontFamily: 'monospace', fontWeight: 800, color: 'var(--text-primary)' }}>
-                                ${(parseFloat(q.total || q.montoTotal) || 0).toFixed(2)}
+                                ${formatFixedNumber(parseFloat(q.total || q.montoTotal) || 0, 2)}
                               </td>
                               <td style={{ textAlign: 'center' }}>
                                 <span style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem', borderRadius: '12px', background: badgeBg, color: badgeColor, fontWeight: 700 }}>
@@ -5315,10 +5319,10 @@ export const ClientsServicesModule = () => {
                     <Clipboard size={20} color="#0284c7" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'monospace' }}>
-                    {ordersStats.totalOrdenes}
+                    {formatLabNumber(ordersStats.totalOrdenes, 0)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
-                    Monto total: ${ordersStats.totalMonto.toFixed(2)}
+                    Monto total: ${formatFixedNumber(ordersStats.totalMonto, 2)}
                   </div>
                 </div>
 
@@ -5354,7 +5358,7 @@ export const ClientsServicesModule = () => {
                     <FileText size={20} color="#f59e0b" />
                   </div>
                   <div style={{ fontSize: '1.65rem', fontWeight: 800, color: '#f59e0b', fontFamily: 'monospace' }}>
-                    {ordersStats.totalInformesEmitidos}
+                    {formatLabNumber(ordersStats.totalInformesEmitidos, 0)}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
                     Informes técnicos INF-LSMCH generados
@@ -5369,7 +5373,7 @@ export const ClientsServicesModule = () => {
                     <Clipboard size={18} color="var(--primary)" /> Registro de Órdenes de Servicio y Estado de Entrega
                   </h4>
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    {filteredAnalyticsOrders.length} órdenes en el período
+                    {formatLabNumber(filteredAnalyticsOrders.length, 0)} órdenes en el período
                   </span>
                 </div>
 
@@ -5435,7 +5439,7 @@ export const ClientsServicesModule = () => {
                                 {o.comprobanteVenta || 'Pendiente'}
                               </td>
                               <td style={{ textAlign: 'right', fontFamily: 'monospace', fontWeight: 800, color: 'var(--text-primary)' }}>
-                                ${(parseFloat(o.montoTotal || o.costoTotal) || 0).toFixed(2)}
+                                ${formatFixedNumber(parseFloat(o.montoTotal || o.costoTotal) || 0, 2)}
                               </td>
                               <td style={{ textAlign: 'center' }}>
                                 <span style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem', borderRadius: '12px', background: badgeBg, color: badgeColor, fontWeight: 700 }}>
@@ -5508,19 +5512,19 @@ export const ClientsServicesModule = () => {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem', marginBottom: '1rem', border: '1px solid #000', padding: '0.5rem', background: '#f9fafb' }}>
                 <div style={{ textAlign: 'center', borderRight: '1px solid #ccc' }}>
                   <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#4b5563', textTransform: 'uppercase' }}>Total Facturado</div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#000' }}>${financialStats.totalFacturado.toFixed(2)}</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#000' }}>${formatFixedNumber(financialStats.totalFacturado, 2)}</div>
                 </div>
                 <div style={{ textAlign: 'center', borderRight: '1px solid #ccc' }}>
                   <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#4b5563', textTransform: 'uppercase' }}>Subtotal Neto / ITBMS</div>
-                  <div style={{ fontSize: '1rem', fontWeight: 'bold', color: '#000' }}>${financialStats.totalSubtotalFacturado.toFixed(2)}</div>
+                  <div style={{ fontSize: '1rem', fontWeight: 'bold', color: '#000' }}>${formatFixedNumber(financialStats.totalSubtotalFacturado, 2)}</div>
                 </div>
                 <div style={{ textAlign: 'center', borderRight: '1px solid #ccc' }}>
                   <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#4b5563', textTransform: 'uppercase' }}>Muestras Ensayadas</div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#000' }}>{testsStats.totalMuestrasEnsayadas}</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#000' }}>{formatLabNumber(testsStats.totalMuestrasEnsayadas, 0)}</div>
                 </div>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '0.68rem', fontWeight: 'bold', color: '#4b5563', textTransform: 'uppercase' }}>Órdenes Procesadas</div>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#000' }}>{filteredAnalyticsOrders.length}</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#000' }}>{formatLabNumber(filteredAnalyticsOrders.length, 0)}</div>
                 </div>
               </div>
 
@@ -5535,7 +5539,7 @@ export const ClientsServicesModule = () => {
                           GRÁFICO DE BARRAS DE FACTURACIÓN POR CLIENTE (MONTOS $):
                         </span>
                         <span style={{ fontSize: '0.75rem', fontWeight: 'bold', color: '#0369a1' }}>
-                          Total: ${financialStats.totalFacturado.toFixed(2)}
+                          Total: ${formatFixedNumber(financialStats.totalFacturado, 2)}
                         </span>
                       </div>
 
@@ -5553,7 +5557,7 @@ export const ClientsServicesModule = () => {
                                 <div style={{ width: `${Math.min(100, Math.max(3, pctMax))}%`, height: '100%', background: '#0284c7' }} />
                               </div>
                               <div style={{ textAlign: 'right', fontWeight: 'bold', fontFamily: 'monospace' }}>
-                                ${c.montoTotal.toFixed(2)} ({pctTotal.toFixed(1)}%)
+                                ${formatFixedNumber(c.montoTotal, 2)} ({formatFixedNumber(pctTotal, 1)}%)
                               </div>
                             </div>
                           );
@@ -5585,22 +5589,22 @@ export const ClientsServicesModule = () => {
                           <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{idx + 1}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem', fontWeight: 'bold' }}>{c.clientNombre}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{c.ruc}</td>
-                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{c.totalOrdenes}</td>
-                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${c.totalSubtotal.toFixed(2)}</td>
-                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${c.totalITBMS.toFixed(2)}</td>
-                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right', fontWeight: 'bold' }}>${c.montoTotal.toFixed(2)}</td>
-                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${c.pagado.toFixed(2)}</td>
-                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${c.pendiente.toFixed(2)}</td>
+                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{formatLabNumber(c.totalOrdenes, 0)}</td>
+                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${formatFixedNumber(c.totalSubtotal, 2)}</td>
+                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${formatFixedNumber(c.totalITBMS, 2)}</td>
+                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right', fontWeight: 'bold' }}>${formatFixedNumber(c.montoTotal, 2)}</td>
+                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${formatFixedNumber(c.pagado, 2)}</td>
+                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${formatFixedNumber(c.pendiente, 2)}</td>
                         </tr>
                       ))}
                       <tr style={{ background: '#f3f4f6', fontWeight: 'bold' }}>
                         <td colSpan="3" style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>TOTALES GENERALES:</td>
-                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'center' }}>{filteredAnalyticsOrders.length}</td>
-                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>${financialStats.totalSubtotalFacturado.toFixed(2)}</td>
-                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>${financialStats.totalITBMSFacturado.toFixed(2)}</td>
-                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>${financialStats.totalFacturado.toFixed(2)}</td>
-                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>${financialStats.totalPagado.toFixed(2)}</td>
-                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>${financialStats.totalPendiente.toFixed(2)}</td>
+                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'center' }}>{formatLabNumber(filteredAnalyticsOrders.length, 0)}</td>
+                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>${formatFixedNumber(financialStats.totalSubtotalFacturado, 2)}</td>
+                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>${formatFixedNumber(financialStats.totalITBMSFacturado, 2)}</td>
+                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>${formatFixedNumber(financialStats.totalFacturado, 2)}</td>
+                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>${formatFixedNumber(financialStats.totalPagado, 2)}</td>
+                        <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>${formatFixedNumber(financialStats.totalPendiente, 2)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -5629,16 +5633,16 @@ export const ClientsServicesModule = () => {
                         <React.Fragment key={gIdx}>
                           <tr style={{ background: '#f3f4f6', fontWeight: 'bold' }}>
                             <td colSpan="4" style={{ border: '1px solid #000', padding: '0.35rem', color: '#1e3a8a', fontSize: '0.75rem' }}>
-                              {group.icon} {group.area.toUpperCase()} ({group.items.length} tipos de ensayo)
+                              {group.icon} {group.area.toUpperCase()} ({formatLabNumber(group.items.length, 0)} tipos de ensayo)
                             </td>
                             <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'center' }}>
-                              {group.totalCantidad}
+                              {formatLabNumber(group.totalCantidad, 0)}
                             </td>
                             <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'center' }}>
-                              {group.totalOrdenes}
+                              {formatLabNumber(group.totalOrdenes, 0)}
                             </td>
                             <td style={{ border: '1px solid #000', padding: '0.35rem', textAlign: 'right' }}>
-                              ${group.totalRecaudacion.toFixed(2)}
+                              ${formatFixedNumber(group.totalRecaudacion, 2)}
                             </td>
                           </tr>
                           {group.items.map((t, idx) => (
@@ -5647,18 +5651,18 @@ export const ClientsServicesModule = () => {
                               <td style={{ border: '1px solid #000', padding: '0.25rem', fontWeight: 'bold' }}>{t.codigo}</td>
                               <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{t.nombre}</td>
                               <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{t.norma}</td>
-                              <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{t.cantidad}</td>
-                              <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{t.ordenesCount}</td>
-                              <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${t.recaudacion.toFixed(2)}</td>
+                              <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{formatLabNumber(t.cantidad, 0)}</td>
+                              <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{formatLabNumber(t.ordenesCount, 0)}</td>
+                              <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${formatFixedNumber(t.recaudacion, 2)}</td>
                             </tr>
                           ))}
                         </React.Fragment>
                       ))}
                       <tr style={{ background: '#e5e7eb', fontWeight: 'bold' }}>
                         <td colSpan="4" style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'right' }}>TOTAL GENERAL DE TODOS LOS ENSAYOS:</td>
-                        <td style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'center' }}>{testsStats.totalMuestrasEnsayadas}</td>
-                        <td style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'center' }}>{filteredAnalyticsOrders.length}</td>
-                        <td style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'right' }}>${testsStats.totalRecaudacionEnsayos.toFixed(2)}</td>
+                        <td style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'center' }}>{formatLabNumber(testsStats.totalMuestrasEnsayadas, 0)}</td>
+                        <td style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'center' }}>{formatLabNumber(filteredAnalyticsOrders.length, 0)}</td>
+                        <td style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'right' }}>${formatFixedNumber(testsStats.totalRecaudacionEnsayos, 2)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -5689,8 +5693,8 @@ export const ClientsServicesModule = () => {
                           <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{q.fechaCotizacion || q.fecha}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{q.clientNombre}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{q.proyecto}</td>
-                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${(parseFloat(q.subtotal) || 0).toFixed(2)}</td>
-                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right', fontWeight: 'bold' }}>${(parseFloat(q.total || q.montoTotal) || 0).toFixed(2)}</td>
+                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right' }}>${formatFixedNumber(parseFloat(q.subtotal) || 0, 2)}</td>
+                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right', fontWeight: 'bold' }}>${formatFixedNumber(parseFloat(q.total || q.montoTotal) || 0, 2)}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{q.status || 'Pendiente'}</td>
                         </tr>
                       ))}
@@ -5726,7 +5730,7 @@ export const ClientsServicesModule = () => {
                           <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{o.proyecto}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{o.responsableTecnico || '-'}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{o.sinInforme ? 0 : o.cantidadInformes || 1}</td>
-                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right', fontWeight: 'bold' }}>${(parseFloat(o.montoTotal || o.costoTotal) || 0).toFixed(2)}</td>
+                          <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'right', fontWeight: 'bold' }}>${formatFixedNumber(parseFloat(o.montoTotal || o.costoTotal) || 0, 2)}</td>
                           <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'center' }}>{o.estado || 'En Proceso'}</td>
                         </tr>
                       ))}
@@ -6035,7 +6039,7 @@ export const ClientsServicesModule = () => {
 
             {/* HISTORIAL DE COTIZACIONES ASOCIADAS */}
             <h4 style={{ margin: '0 0 0.5rem 0', color: 'var(--text-primary)', fontSize: '0.95rem' }}>
-              📄 Historial de Cotizaciones Emitidas ({quotations.filter(q => q.clientId === selectedClientForView.id).length})
+              📄 Historial de Cotizaciones Emitidas ({formatLabNumber(quotations.filter(q => q.clientId === selectedClientForView.id).length, 0)})
             </h4>
             <div style={{ overflowX: 'auto', marginBottom: '1.25rem' }}>
               <table className="custom-table" style={{ fontSize: '0.8rem' }}>
@@ -6062,7 +6066,7 @@ export const ClientsServicesModule = () => {
                         <td style={{ fontWeight: 700, fontFamily: 'monospace', color: 'var(--primary)' }}>{q.numeroCotizacion}</td>
                         <td>{q.proyecto}</td>
                         <td>{q.fecha}</td>
-                        <td style={{ fontWeight: 800, color: '#10b981', fontFamily: 'monospace' }}>${(parseFloat(q.total) || 0).toFixed(2)}</td>
+                        <td style={{ fontWeight: 800, color: '#10b981', fontFamily: 'monospace' }}>${formatFixedNumber(parseFloat(q.total) || 0, 2)}</td>
                         <td><span className="badge badge-vigente" style={{ fontSize: '0.7rem' }}>{q.status}</span></td>
                         <td>
                           <button
@@ -6164,47 +6168,40 @@ export const ClientsServicesModule = () => {
               <div style={{ gridColumn: 'span 2', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem', background: 'var(--bg-input)', padding: '0.75rem', borderRadius: '8px' }}>
                 <div>
                   <label className="form-label" style={{ fontSize: '0.78rem' }}>Precio Base (1 ensayo) B/. *</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    className="form-input"
-                    placeholder="100.00"
+                  <LabNumberInput
+                    canonical
+                    placeholder="100,00"
                     value={serviceFormData.precioUnitario}
-                    onChange={(e) => setServiceFormData({ ...serviceFormData, precioUnitario: e.target.value })}
+                    onChange={(value) => setServiceFormData({ ...serviceFormData, precioUnitario: value })}
                   />
                 </div>
                 <div>
                   <label className="form-label" style={{ fontSize: '0.78rem' }}>Precio (2 a 4 ensayos) B/.</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    className="form-input"
+                  <LabNumberInput
+                    canonical
                     placeholder="Opcional"
                     value={serviceFormData.precio2a4 ?? ''}
-                    onChange={(e) => setServiceFormData({ ...serviceFormData, precio2a4: e.target.value })}
+                    onChange={(value) => setServiceFormData({ ...serviceFormData, precio2a4: value })}
                   />
                 </div>
                 <div>
                   <label className="form-label" style={{ fontSize: '0.78rem' }}>Precio (5 o más ensayos) B/.</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    className="form-input"
+                  <LabNumberInput
+                    canonical
                     placeholder="Opcional"
                     value={serviceFormData.precio5oMas ?? ''}
-                    onChange={(e) => setServiceFormData({ ...serviceFormData, precio5oMas: e.target.value })}
+                    onChange={(value) => setServiceFormData({ ...serviceFormData, precio5oMas: value })}
                   />
                 </div>
               </div>
 
               <div>
                 <label className="form-label">Tiempo Estimado de Entrega (Días)</label>
-                <input
-                  type="number"
-                  className="form-input"
+                <LabNumberInput
+                  canonical integer
                   placeholder="3"
                   value={serviceFormData.tiempoEntregaDias}
-                  onChange={(e) => setServiceFormData({ ...serviceFormData, tiempoEntregaDias: e.target.value })}
+                  onChange={(value) => setServiceFormData({ ...serviceFormData, tiempoEntregaDias: value })}
                 />
               </div>
 
@@ -6459,7 +6456,7 @@ export const ClientsServicesModule = () => {
                   <option value="">-- Seleccionar de la Tabla de Movilización --</option>
                   {(mobilizationZones || []).map((item, idx) => (
                     <option key={item.id || idx} value={item.lugar}>
-                      {item.zona} — {item.lugar} (B/.{Number(item.precio).toFixed(2)})
+                      {item.zona} — {item.lugar} (B/.{formatFixedNumber(Number(item.precio), 2)})
                     </option>
                   ))}
                 </select>
@@ -6467,13 +6464,11 @@ export const ClientsServicesModule = () => {
 
               <div>
                 <label className="form-label">Monto Movilización (B/.)</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  className="form-input"
-                  placeholder="15.00"
+                <LabNumberInput
+                  canonical
+                  placeholder="15,00"
                   value={newQuoteData.movilizacionMonto}
-                  onChange={(e) => setNewQuoteData({ ...newQuoteData, movilizacionMonto: e.target.value })}
+                  onChange={(value) => setNewQuoteData({ ...newQuoteData, movilizacionMonto: value })}
                 />
               </div>
 
@@ -6555,11 +6550,10 @@ export const ClientsServicesModule = () => {
 
               <div>
                 <label className="form-label">Validez de la Cotización (Días)</label>
-                <input
-                  type="number"
-                  className="form-input"
+                <LabNumberInput
+                  canonical integer
                   value={newQuoteData.validezDias}
-                  onChange={(e) => setNewQuoteData({ ...newQuoteData, validezDias: e.target.value })}
+                  onChange={(value) => setNewQuoteData({ ...newQuoteData, validezDias: value })}
                 />
               </div>
             </div>
@@ -6599,25 +6593,24 @@ export const ClientsServicesModule = () => {
                       value={selectedServiceToAdd}
                       onChange={(e) => handleSelectServiceToAdd(e.target.value)}
                     >
-                      <option value="">-- Buscar Ensayo del Catálogo ({servicesCatalog.length}) --</option>
+                      <option value="">-- Buscar Ensayo del Catálogo ({formatLabNumber(servicesCatalog.length, 0)}) --</option>
                       {servicesCatalog.map((s) => {
                         const hasScale = Array.isArray(s.preciosEscala) && s.preciosEscala.length > 1;
                         return (
                           <option key={s.id} value={s.id}>
-                            [{s.codigoEnsayo}] {s.nombre} — B/.{(parseFloat(s.precioUnitario) || 0).toFixed(2)}{hasScale ? ' (escala)' : ''} ({s.norma})
+                            [{s.codigoEnsayo}] {s.nombre} — B/.{formatFixedNumber(parseFloat(s.precioUnitario) || 0, 2)}{hasScale ? ' (escala)' : ''} ({s.norma})
                           </option>
                         );
                       })}
                     </select>
 
-                    <input
-                      type="number"
+                    <LabNumberInput
+                      canonical integer
                       min="1"
-                      className="form-input"
                       style={{ width: '80px', textAlign: 'center' }}
                       placeholder="Cant."
                       value={itemQuantityInput}
-                      onChange={(e) => setItemQuantityInput(e.target.value)}
+                      onChange={(value) => setItemQuantityInput(value)}
                     />
 
                     <button onClick={handleAddItemToQuote} className="btn btn-primary" style={{ whiteSpace: 'nowrap' }}>
@@ -6680,12 +6673,12 @@ export const ClientsServicesModule = () => {
                                   border: `1px solid ${isActive ? '#10b981' : 'var(--border-color)'}`,
                                 }}
                               >
-                                {t.etiqueta}: B/.{parseFloat(t.precio).toFixed(2)}
+                                {t.etiqueta}: B/.{formatFixedNumber(parseFloat(t.precio), 2)}
                               </span>
                             );
                           })}
                           <span style={{ fontWeight: 700, color: '#047857', fontFamily: 'monospace' }}>
-                            → Aplicado ({tierLabel}): B/.{unitPrice.toFixed(2)} × {qty} = B/.{(unitPrice * qty).toFixed(2)}
+                            → Aplicado ({tierLabel}): B/.{formatFixedNumber(unitPrice, 2)} × {formatLabNumber(qty, 0)} = B/.{formatFixedNumber(unitPrice * qty, 2)}
                           </span>
                         </div>
                       </div>
@@ -6726,23 +6719,20 @@ export const ClientsServicesModule = () => {
                   </div>
                   <div>
                     <label className="form-label" style={{ fontSize: '0.75rem' }}>Cantidad</label>
-                    <input
-                      type="number"
+                    <LabNumberInput
+                      canonical integer
                       min="1"
-                      className="form-input"
                       value={customItemData.cantidad}
-                      onChange={(e) => setCustomItemData({ ...customItemData, cantidad: e.target.value })}
+                      onChange={(value) => setCustomItemData({ ...customItemData, cantidad: value })}
                     />
                   </div>
                   <div>
                     <label className="form-label" style={{ fontSize: '0.75rem' }}>Precio Unitario (B/.)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      className="form-input"
-                      placeholder="100.00"
+                    <LabNumberInput
+                      canonical
+                      placeholder="100,00"
                       value={customItemData.precioUnitario}
-                      onChange={(e) => setCustomItemData({ ...customItemData, precioUnitario: e.target.value })}
+                      onChange={(value) => setCustomItemData({ ...customItemData, precioUnitario: value })}
                     />
                   </div>
                   <div style={{ gridColumn: 'span 2' }}>
@@ -6806,24 +6796,23 @@ export const ClientsServicesModule = () => {
                           <td style={{ fontSize: '0.78rem' }}>{it.muestra || 'Suelo'}</td>
                           <td style={{ fontWeight: 600 }}>{it.descripcion || it.nombre}</td>
                           <td style={{ textAlign: 'center', fontWeight: 700 }}>
-                            <input
-                              type="number"
+                            <LabNumberInput
+                              canonical integer
                               min="1"
-                              className="form-input"
                               style={{ width: '64px', textAlign: 'center', padding: '0.2rem 0.3rem', fontSize: '0.8rem', fontWeight: 700 }}
                               value={it.cantidad}
-                              onChange={(e) => handleUpdateQuoteItemQuantity(idx, e.target.value)}
+                              onChange={(value) => handleUpdateQuoteItemQuantity(idx, value)}
                             />
                           </td>
                           <td style={{ fontFamily: 'monospace' }}>
-                            <div>B/.{(parseFloat(it.precioUnitario) || 0).toFixed(2)}</div>
+                            <div>B/.{formatFixedNumber(parseFloat(it.precioUnitario) || 0, 2)}</div>
                             {it.etiquetaTarifa && it.etiquetaTarifa !== 'Tarifa única' && (
                               <span style={{ fontSize: '0.67rem', color: '#047857', fontWeight: 700 }}>
                                 {it.etiquetaTarifa}
                               </span>
                             )}
                           </td>
-                          <td style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{(parseFloat(it.subtotal) || 0).toFixed(2)}</td>
+                          <td style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{formatFixedNumber(parseFloat(it.subtotal) || 0, 2)}</td>
                           <td>
                             <button
                               onClick={() => handleRemoveQuoteItem(idx)}
@@ -6856,23 +6845,23 @@ export const ClientsServicesModule = () => {
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                           <span>Subtotal Ensayos:</span>
-                          <span style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{subtotal.toFixed(2)}</span>
+                          <span style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{formatFixedNumber(subtotal, 2)}</span>
                         </div>
                         {movilizacionMonto > 0 && (
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                             <span>Movilización ({newQuoteData.movilizacionLugar || 'Lugar'}):</span>
-                            <span style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{movilizacionMonto.toFixed(2)}</span>
+                            <span style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{formatFixedNumber(movilizacionMonto, 2)}</span>
                           </div>
                         )}
                         {viaticosMonto > 0 && (
                           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                             <span>Viáticos del Personal:</span>
-                            <span style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{viaticosMonto.toFixed(2)}</span>
+                            <span style={{ fontWeight: 700, fontFamily: 'monospace' }}>B/.{formatFixedNumber(viaticosMonto, 2)}</span>
                           </div>
                         )}
                         <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '0.4rem', display: 'flex', justifyContent: 'space-between', fontSize: '1.1rem', color: '#10b981', fontWeight: 800 }}>
                           <span>TOTAL B/.:</span>
-                          <span style={{ fontFamily: 'monospace' }}>B/.{total.toFixed(2)}</span>
+                          <span style={{ fontFamily: 'monospace' }}>B/.{formatFixedNumber(total, 2)}</span>
                         </div>
                       </div>
                     );
@@ -7157,10 +7146,10 @@ export const ClientsServicesModule = () => {
                     <tr key={idx}>
                       <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{it.norma || 'No normada'}</td>
                       <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{it.muestra || 'Suelo'}</td>
-                      <td style={{ border: '1px solid #000', padding: '0.25rem', fontWeight: 'bold' }}>{it.cantidad}</td>
+                      <td style={{ border: '1px solid #000', padding: '0.25rem', fontWeight: 'bold' }}>{formatLabNumber(it.cantidad, 0)}</td>
                       <td style={{ border: '1px solid #000', padding: '0.25rem', textAlign: 'left' }}>{it.descripcion || it.nombre}</td>
-                      <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{(parseFloat(it.precioUnitario) || 0).toFixed(2)}</td>
-                      <td style={{ border: '1px solid #000', padding: '0.25rem', fontWeight: 'bold' }}>{(parseFloat(it.subtotal) || 0).toFixed(2)}</td>
+                      <td style={{ border: '1px solid #000', padding: '0.25rem' }}>{formatFixedNumber(parseFloat(it.precioUnitario) || 0, 2)}</td>
+                      <td style={{ border: '1px solid #000', padding: '0.25rem', fontWeight: 'bold' }}>{formatFixedNumber(parseFloat(it.subtotal) || 0, 2)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -7174,7 +7163,7 @@ export const ClientsServicesModule = () => {
                       SUB-TOTAL B/.
                     </td>
                     <td style={{ border: '1px solid #000', padding: '0.25rem 0.5rem', textAlign: 'center', fontWeight: 'bold', width: '15%', background: '#f8fafc', fontFamily: 'monospace' }}>
-                      {(parseFloat(selectedQuoteForPrint.subtotal) || 0).toFixed(2)}
+                      {formatFixedNumber(parseFloat(selectedQuoteForPrint.subtotal) || 0, 2)}
                     </td>
                   </tr>
                   <tr>
@@ -7188,7 +7177,7 @@ export const ClientsServicesModule = () => {
                       {selectedQuoteForPrint.movilizacionLugar || 'Boquete'}
                     </td>
                     <td style={{ border: '1px solid #000', padding: '0.25rem 0.5rem', textAlign: 'center', fontWeight: 'bold', width: '15%', fontFamily: 'monospace' }}>
-                      {(Number(selectedQuoteForPrint.movilizacionMonto) || 0).toFixed(2)}
+                      {formatFixedNumber(Number(selectedQuoteForPrint.movilizacionMonto) || 0, 2)}
                     </td>
                   </tr>
                   <tr>
@@ -7199,7 +7188,7 @@ export const ClientsServicesModule = () => {
                       {selectedQuoteForPrint.viaticosMonto ? 'Según distancia / tiempo' : '--'}
                     </td>
                     <td style={{ border: '1px solid #000', padding: '0.25rem 0.5rem', textAlign: 'center', fontWeight: 'bold', width: '15%', fontFamily: 'monospace' }}>
-                      {(Number(selectedQuoteForPrint.viaticosMonto) || 0).toFixed(2)}
+                      {formatFixedNumber(Number(selectedQuoteForPrint.viaticosMonto) || 0, 2)}
                     </td>
                   </tr>
                   <tr style={{ background: '#f1f5f9' }}>
@@ -7213,7 +7202,7 @@ export const ClientsServicesModule = () => {
                       TOTAL B/.
                     </td>
                     <td style={{ border: '1px solid #000', padding: '0.25rem 0.5rem', textAlign: 'center', fontWeight: 'bold', fontSize: '0.85rem', color: '#047857', fontFamily: 'monospace', width: '15%' }}>
-                      {(parseFloat(selectedQuoteForPrint.total) || 0).toFixed(2)}
+                      {formatFixedNumber(parseFloat(selectedQuoteForPrint.total) || 0, 2)}
                     </td>
                   </tr>
                 </tbody>
@@ -7367,7 +7356,7 @@ export const ClientsServicesModule = () => {
                           {q.fecha}
                         </td>
                         <td style={{ border: '1px solid #000', padding: '0.3rem', textAlign: 'right', fontFamily: 'monospace', fontWeight: 'bold' }}>
-                          ${(parseFloat(q.total) || 0).toFixed(2)}
+                          ${formatFixedNumber(parseFloat(q.total) || 0, 2)}
                         </td>
                         <td style={{ border: '1px solid #000', padding: '0.3rem', textAlign: 'center', fontWeight: 'bold', fontSize: '0.7rem' }}>
                           {q.status}
@@ -7379,10 +7368,10 @@ export const ClientsServicesModule = () => {
                 <tfoot>
                   <tr style={{ background: '#f8fafc', fontWeight: 'bold' }}>
                     <td colSpan="6" style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'right' }}>
-                      TOTAL DE COTIZACIONES REGISTRADAS: {(quotations || []).length} &nbsp;|&nbsp; MONTO TOTAL ACUMULADO:
+                      TOTAL DE COTIZACIONES REGISTRADAS: {formatLabNumber((quotations || []).length, 0)} &nbsp;|&nbsp; MONTO TOTAL ACUMULADO:
                     </td>
                     <td style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.85rem', color: '#047857' }}>
-                      ${(quotations || []).reduce((acc, q) => acc + (parseFloat(q.total) || 0), 0).toFixed(2)}
+                      ${formatFixedNumber((quotations || []).reduce((acc, q) => acc + (parseFloat(q.total) || 0), 0), 2)}
                     </td>
                     <td style={{ border: '1px solid #000', padding: '0.4rem' }}></td>
                   </tr>
@@ -7767,7 +7756,7 @@ export const ClientsServicesModule = () => {
                           {o.comprobanteVenta || 'Pendiente'}
                         </td>
                         <td style={{ border: '1px solid #000', padding: '0.3rem', textAlign: 'right', fontFamily: 'monospace', fontWeight: 'bold' }}>
-                          ${(parseFloat(o.montoTotal || o.costoTotal) || 0).toFixed(2)}
+                          ${formatFixedNumber(parseFloat(o.montoTotal || o.costoTotal) || 0, 2)}
                         </td>
                       </tr>
                     ))
@@ -7776,10 +7765,10 @@ export const ClientsServicesModule = () => {
                 <tfoot>
                   <tr style={{ background: '#f8fafc', fontWeight: 'bold' }}>
                     <td colSpan="7" style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'right' }}>
-                      TOTAL DE ÓRDENES DE SERVICIO: {(serviceOrders || []).length} &nbsp;|&nbsp; MONTO TOTAL ACUMULADO:
+                      TOTAL DE ÓRDENES DE SERVICIO: {formatLabNumber((serviceOrders || []).length, 0)} &nbsp;|&nbsp; MONTO TOTAL ACUMULADO:
                     </td>
                     <td style={{ border: '1px solid #000', padding: '0.4rem', textAlign: 'right', fontFamily: 'monospace', fontSize: '0.82rem', color: '#047857' }}>
-                      ${(serviceOrders || []).reduce((acc, o) => acc + (parseFloat(o.montoTotal || o.costoTotal) || 0), 0).toFixed(2)}
+                      ${formatFixedNumber((serviceOrders || []).reduce((acc, o) => acc + (parseFloat(o.montoTotal || o.costoTotal) || 0), 0), 2)}
                     </td>
                   </tr>
                 </tfoot>
@@ -8095,7 +8084,7 @@ export const ClientsServicesModule = () => {
                             <tr key={idx} style={{ borderBottom: '1px dashed #aaa' }}>
                               <td style={{ padding: '0.15rem 0.3rem', fontWeight: 'bold' }}>{it.codigoEnsayo || it.codigo || '-'}</td>
                               <td style={{ padding: '0.15rem 0.3rem' }}>{it.nombre || it.descripcion}</td>
-                              <td style={{ padding: '0.15rem 0.3rem', textAlign: 'center', fontWeight: 'bold' }}>{it.cantidad}</td>
+                              <td style={{ padding: '0.15rem 0.3rem', textAlign: 'center', fontWeight: 'bold' }}>{formatLabNumber(it.cantidad, 0)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -8197,7 +8186,7 @@ export const ClientsServicesModule = () => {
                     <div style={{ display: 'flex', alignItems: 'baseline', flex: '1 1 auto' }}>
                       <span style={{ marginRight: '0.4rem' }}>Costo Total:</span>
                       <span style={{ borderBottom: '1px solid #000', flexGrow: 1, fontWeight: 'bold', paddingLeft: '0.4rem' }}>
-                        {selectedOrderForPrint.costoTotal ? `B/. ${Number(selectedOrderForPrint.costoTotal).toFixed(2)}` : ''}
+                        {selectedOrderForPrint.costoTotal ? `B/. ${formatFixedNumber(Number(selectedOrderForPrint.costoTotal), 2)}` : ''}
                       </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -8354,7 +8343,7 @@ export const ClientsServicesModule = () => {
             {parsedImportClients.length > 0 && (
               <div style={{ marginBottom: '1rem' }}>
                 <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.5rem', color: '#10b981', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <CheckCircle2 size={16} /> Vista Preliminar ({parsedImportClients.length} cliente(s) detectados):
+                  <CheckCircle2 size={16} /> Vista Preliminar ({formatLabNumber(parsedImportClients.length, 0)} cliente(s) detectados):
                 </div>
                 <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid var(--border-color)', borderRadius: '6px' }}>
                   <table className="custom-table" style={{ fontSize: '0.78rem' }}>
@@ -8407,7 +8396,7 @@ export const ClientsServicesModule = () => {
                 disabled={parsedImportClients.length === 0}
                 style={{ opacity: parsedImportClients.length === 0 ? 0.5 : 1 }}
               >
-                <CheckCircle2 size={16} /> Confirmar e Importar ({parsedImportClients.length}) Clientes
+                <CheckCircle2 size={16} /> Confirmar e Importar ({formatLabNumber(parsedImportClients.length, 0)}) Clientes
               </button>
             </div>
           </div>
@@ -8473,7 +8462,7 @@ export const ClientsServicesModule = () => {
               <textarea
                 className="form-input"
                 rows={5}
-                placeholder={`ENS-SU-001;Análisis Granulométrico;Suelos;ASTM D422;65.00;3;15 kg alterada;Tamizado de partículas\nENS-AG-002;Desgaste Los Ángeles;Agregados;ASTM C131;120.00;4;25 kg muestra;Ensayo de abrasión`}
+                placeholder={`ENS-SU-001;Análisis Granulométrico;Suelos;ASTM D422;65,00;3;15 kg alterada;Tamizado de partículas\nENS-AG-002;Desgaste Los Ángeles;Agregados;ASTM C131;120,00;4;25 kg muestra;Ensayo de abrasión`}
                 value={servicePasteText}
                 onChange={(e) => parseServiceText(e.target.value)}
                 style={{ fontFamily: 'monospace', fontSize: '0.8rem' }}
@@ -8484,7 +8473,7 @@ export const ClientsServicesModule = () => {
             {parsedImportServices.length > 0 && (
               <div style={{ marginTop: '1rem' }}>
                 <h4 style={{ fontSize: '0.9rem', color: 'var(--accent)', marginBottom: '0.5rem' }}>
-                  ✓ Vista Previa: {parsedImportServices.length} ensayo(s) detectado(s) listo(s) para añadir al tarifario:
+                  ✓ Vista Previa: {formatLabNumber(parsedImportServices.length, 0)} ensayo(s) detectado(s) listo(s) para añadir al tarifario:
                 </h4>
                 <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid var(--border-color)', borderRadius: '6px' }}>
                   <table className="custom-table" style={{ fontSize: '0.78rem' }}>
@@ -8506,7 +8495,7 @@ export const ClientsServicesModule = () => {
                           <td style={{ fontWeight: 600 }}>{s.nombre}</td>
                           <td><span className="badge badge-vigente" style={{ fontSize: '0.7rem' }}>{s.area}</span></td>
                           <td>{s.norma}</td>
-                          <td style={{ fontFamily: 'monospace', fontWeight: 800, color: 'var(--primary)' }}>${(parseFloat(s.precioUnitario) || 0).toFixed(2)}</td>
+                          <td style={{ fontFamily: 'monospace', fontWeight: 800, color: 'var(--primary)' }}>${formatFixedNumber(parseFloat(s.precioUnitario) || 0, 2)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -8525,7 +8514,7 @@ export const ClientsServicesModule = () => {
                 disabled={parsedImportServices.length === 0}
                 style={{ opacity: parsedImportServices.length === 0 ? 0.5 : 1 }}
               >
-                <CheckCircle2 size={16} /> Confirmar e Importar ({parsedImportServices.length}) Ensayos al Tarifario
+                <CheckCircle2 size={16} /> Confirmar e Importar ({formatLabNumber(parsedImportServices.length, 0)}) Ensayos al Tarifario
               </button>
             </div>
           </div>
@@ -8609,14 +8598,12 @@ export const ClientsServicesModule = () => {
                   </div>
                   <div>
                     <label style={{ fontSize: '0.75rem', display: 'block', marginBottom: '0.2rem', fontWeight: 600 }}>Tarifa (B/.)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      className="form-input"
+                    <LabNumberInput
+                      canonical
                       style={{ fontSize: '0.8rem', height: '32px' }}
-                      placeholder="15.00"
+                      placeholder="15,00"
                       value={mobZoneFormData.precio}
-                      onChange={(e) => setMobZoneFormData({ ...mobZoneFormData, precio: e.target.value })}
+                      onChange={(value) => setMobZoneFormData({ ...mobZoneFormData, precio: value })}
                       required
                     />
                   </div>
@@ -8671,7 +8658,7 @@ export const ClientsServicesModule = () => {
                           {m.lugar}
                         </td>
                         <td style={{ border: '1px solid var(--border-color)', padding: '0.4rem 0.6rem', textAlign: 'right', fontFamily: 'monospace', fontWeight: 800, color: 'var(--accent)' }}>
-                          B/.{Number(m.precio).toFixed(2)}
+                          B/.{formatFixedNumber(Number(m.precio), 2)}
                         </td>
                         <td style={{ border: '1px solid var(--border-color)', padding: '0.3rem 0.4rem', textAlign: 'center' }}>
                           <div style={{ display: 'flex', justifyContent: 'center', gap: '0.3rem' }}>
@@ -8717,7 +8704,7 @@ export const ClientsServicesModule = () => {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border-color)' }}>
               <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                Ubicaciones registradas: <strong>{mobilizationZones.length}</strong>
+                Ubicaciones registradas: <strong>{formatLabNumber(mobilizationZones.length, 0)}</strong>
               </span>
               <button
                 onClick={() => {
@@ -9103,12 +9090,10 @@ export const ClientsServicesModule = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
                   <div>
                     <label className="form-label">Costo Total (B/.)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      className="form-input"
+                    <LabNumberInput
+                      canonical
                       value={editingOrderData.costoTotal}
-                      onChange={(e) => setEditingOrderData({ ...editingOrderData, costoTotal: e.target.value, montoTotal: e.target.value })}
+                      onChange={(value) => setEditingOrderData({ ...editingOrderData, costoTotal: value, montoTotal: value })}
                     />
                   </div>
                   <div>
@@ -9173,13 +9158,12 @@ export const ClientsServicesModule = () => {
                   </div>
                   <div>
                     <label className="form-label">Cantidad de Informes</label>
-                    <input
-                      type="number"
+                    <LabNumberInput
+                      canonical integer
                       min="1"
-                      className="form-input"
                       value={editingOrderData.cantidadInformes || 1}
-                      onChange={(e) => {
-                        const newQty = parseInt(e.target.value, 10) || 1;
+                      onChange={(value) => {
+                        const newQty = parseInt(value, 10) || 1;
                         if (getNextReportNumber) {
                           const res = getNextReportNumber(
                             newQty,
@@ -9756,14 +9740,13 @@ export const ClientsServicesModule = () => {
                             />
                           </td>
                           <td style={{ padding: '0.35rem' }}>
-                            <input
-                              type="number"
+                            <LabNumberInput
+                              canonical integer
                               min="1"
-                              className="form-input"
                               style={{ padding: '0.25rem 0.4rem', fontSize: '0.8rem', textAlign: 'center' }}
                               value={item.cantidad || 1}
-                              onChange={(e) => {
-                                const val = parseInt(e.target.value, 10) || 1;
+                              onChange={(value) => {
+                                const val = parseInt(value, 10) || 1;
                                 setPedidoFormData((prev) => {
                                   const list = [...prev.items];
                                   list[idx] = { ...list[idx], cantidad: val };

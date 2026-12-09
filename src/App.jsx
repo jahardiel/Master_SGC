@@ -15,6 +15,7 @@ import { LabelGenerator } from './components/LabelGenerator';
 import { AdminModule } from './components/AdminModule';
 import { ClientsServicesModule } from './components/ClientsServicesModule';
 import { SgcDocumentsModule } from './components/SgcDocumentsModule';
+import { LabAssaysModule } from './components/LabAssaysModule';
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -114,6 +115,7 @@ const MainContent = () => {
         <main className="content-area">
           {currentModule === 'hub' && <ModuleHub />}
           {currentModule === 'samples' && <SampleTraceabilityModule />}
+          {currentModule === 'lab-assays' && <LabAssaysModule />}
           {currentModule === 'clients-services' && <ClientsServicesModule />}
           {currentModule === 'sgc-documents' && <SgcDocumentsModule />}
           {currentModule === 'equipments' && (

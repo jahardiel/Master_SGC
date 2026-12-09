@@ -387,3 +387,33 @@ model AppSetting {
 
   @@map("app_settings")
 }
+
+model LabAssay {
+  id               String   @id
+  codigoRegistro   String?  @map("codigo_registro")
+  seccion          String
+  tipoEnsayo       String   @map("tipo_ensayo")
+  plantillaKey     String?  @map("plantilla_key")
+  norma            String?
+  formatoSgc       String?  @map("formato_sgc")
+  ordenServicioId  String?  @map("orden_servicio_id")
+  numeroOrden      String?  @map("numero_orden")
+  muestraId        String?  @map("muestra_id")
+  codigoMuestra    String?  @map("codigo_muestra")
+  cliente          String?
+  proyecto         String?
+  ubicacion        String?
+  fechaEnsayo      String?  @map("fecha_ensayo")
+  edadDias         Int?     @map("edad_dias")
+  responsable      String?
+  equipoUtilizado  String?  @map("equipo_utilizado")
+  estado           String?  @default("En Proceso")
+  datosEntrada     Json?    @map("datos_entrada")
+  resultados       Json?
+  observaciones    String?
+  aprobadoPor      String?  @map("aprobado_por")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("lab_assays")
+}

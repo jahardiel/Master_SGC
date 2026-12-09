@@ -159,6 +159,27 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);
 }
 
+.assays-hub-card.glass-card {
+  background: #fff8d6;
+  border-color: #e8c54b;
+  color: #513800;
+}
+
+.assays-nav-item.sidebar-nav-item,
+.assays-nav-item.btn {
+  background: #ffeb99;
+  border: 1px solid #e8c54b;
+  color: #513800;
+  font-weight: 700;
+}
+
+.assays-nav-item.sidebar-nav-item:hover,
+.assays-nav-item.btn:hover,
+.assays-nav-item.sidebar-nav-item[aria-current="page"] {
+  background: #ffd751;
+  color: #513800;
+}
+
 .sidebar-nav-item.active {
   background: var(--accent-gradient);
   color: #ffffff;

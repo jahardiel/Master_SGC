@@ -1,3 +1,4 @@
+import { formatFixedNumber } from '../data/labNumbers';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
   INITIAL_EQUIPMENT,
@@ -1328,7 +1329,7 @@ export const AppProvider = ({ children }) => {
       precio: parseFloat(data.precio) || 0.0,
     };
     setMobilizationZones((prev) => [...prev, newZone]);
-    logAction('AGREGAR_ZONA_MOVILIZACION', `Añadida ubicación: ${newZone.lugar} (${newZone.zona}) - B/.${newZone.precio.toFixed(2)}`);
+    logAction('AGREGAR_ZONA_MOVILIZACION', `Añadida ubicación: ${newZone.lugar} (${newZone.zona}) - B/.${formatFixedNumber(newZone.precio, 2)}`);
     return newZone;
   };
 

@@ -1,3 +1,4 @@
+import { formatLabNumber } from '../data/labNumbers';
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import QRCode from 'qrcode';
@@ -165,7 +166,7 @@ export const LabelGenerator = ({ isScannerOpen, onCloseScanner }) => {
         </div>
 
         <button onClick={() => window.print()} className="btn btn-primary">
-          <Printer size={18} /> Imprimir Lote Formato RT-LSMCH-005 ({filteredEquipments.length})
+          <Printer size={18} /> Imprimir Lote Formato RT-LSMCH-005 ({formatLabNumber(filteredEquipments.length, 0)})
         </button>
       </div>
 

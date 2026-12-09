@@ -1,3 +1,4 @@
+import { formatLabNumber } from '../data/labNumbers';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { ROLES, CALIBRATION_STATUS } from '../data/initialData';
@@ -147,7 +148,7 @@ export const Navbar = ({ onOpenQRScanner }) => {
             {filteredEquipments.length > 0 && (
               <div style={{ marginBottom: '0.5rem' }}>
                 <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', padding: '0.2rem 0.5rem' }}>
-                  📦 Equipos en Inventario ({filteredEquipments.length})
+                  📦 Equipos en Inventario ({formatLabNumber(filteredEquipments.length, 0)})
                 </div>
                 {filteredEquipments.map((eq) => (
                   <div
@@ -182,7 +183,7 @@ export const Navbar = ({ onOpenQRScanner }) => {
             {filteredAcquisitions.length > 0 && (
               <div>
                 <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', padding: '0.2rem 0.5rem', marginTop: '0.2rem' }}>
-                  🛒 Recepciones RT-LSMCH-006 ({filteredAcquisitions.length})
+                  🛒 Recepciones RT-LSMCH-006 ({formatLabNumber(filteredAcquisitions.length, 0)})
                 </div>
                 {filteredAcquisitions.map((acq) => (
                   <div
@@ -246,7 +247,7 @@ export const Navbar = ({ onOpenQRScanner }) => {
                   justifyContent: 'center',
                 }}
               >
-                {totalAlerts}
+                {formatLabNumber(totalAlerts, 0)}
               </span>
             )}
           </button>
@@ -266,7 +267,7 @@ export const Navbar = ({ onOpenQRScanner }) => {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
                 <h4 style={{ fontSize: '0.9rem' }}>Alertas Programa DT-LSMCH-008</h4>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Total: {totalAlerts}</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Total: {formatLabNumber(totalAlerts, 0)}</span>
               </div>
 
               {totalAlerts === 0 ? (
